@@ -6,6 +6,9 @@
   --isa: #005d93;
   --cerulean: #0077b2;
   --ice: #8ae1ff;
+  --gold: #f5c542;
+  --gold-soft: #fde68a;
+  --gold-deep: #eab308;
   --white: #ffffff;
   --muted: rgba(232, 244, 251, 0.74);
   --line: rgba(138, 225, 255, 0.14);
@@ -284,7 +287,7 @@ main,
   content: '';
   width: min(120px, 22vw);
   height: 1px;
-  background: linear-gradient(90deg, transparent, #f6d365, transparent);
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
 }
 
 .festive-pine {
@@ -306,7 +309,7 @@ main,
 .countdown-label,
 .welcome-kicker {
   margin: 0 0 1rem;
-  color: var(--ice);
+  color: var(--gold-soft);
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.22em;
@@ -326,7 +329,8 @@ main,
   font-size: clamp(1.1rem, 2.4vw, 1.45rem);
   font-weight: 700;
   letter-spacing: 0.28em;
-  color: var(--ice);
+  color: var(--gold);
+  text-shadow: 0 0 18px rgba(245, 197, 66, 0.35);
 }
 
 .hero-sub {
@@ -482,11 +486,22 @@ main,
   color: var(--muted);
 }
 
+#letter {
+  background:
+    radial-gradient(46% 38% at 18% 18%, rgba(245, 197, 66, 0.14), transparent 62%),
+    radial-gradient(40% 34% at 84% 72%, rgba(253, 230, 138, 0.1), transparent 64%);
+}
+
 .letter-card {
   width: min(820px, 100%);
   margin: 0 auto;
   padding: clamp(1.4rem, 4vw, 2.5rem);
   border-radius: 28px;
+  border-color: rgba(245, 197, 66, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(253, 230, 138, 0.55),
+    inset 0 -1px 0 rgba(234, 179, 8, 0.32),
+    0 0 32px rgba(245, 197, 66, 0.08);
 }
 
 .letter-card-top {
@@ -507,10 +522,11 @@ main,
   width: 58px;
   height: 58px;
   border-radius: 50%;
-  border: 1px solid var(--line);
-  color: var(--ice);
+  border: 1px solid rgba(245, 197, 66, 0.55);
+  color: var(--gold-soft);
   font-size: 0.78rem;
   font-weight: 700;
+  box-shadow: 0 0 16px rgba(245, 197, 66, 0.18);
 }
 
 .letter-salutation {
@@ -544,7 +560,7 @@ main,
 .letter-signature {
   margin-top: 1.8rem;
   padding-top: 1.2rem;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid rgba(245, 197, 66, 0.28);
 }
 
 .signature-block {
@@ -789,20 +805,27 @@ main,
   width: min(520px, 100%);
   margin: 0 auto;
   padding: 2.1rem 1.4rem;
-  border: 1px solid rgba(246, 211, 101, 0.38);
+  border: 1px solid rgba(253, 230, 138, 0.78);
   border-radius: 28px;
   background:
-    radial-gradient(80% 80% at 50% 0%, rgba(246, 211, 101, 0.16), transparent 60%),
-    linear-gradient(180deg, #023667, #001f9e);
-  color: #fff;
+    radial-gradient(90% 90% at 50% 0%, rgba(253, 230, 138, 0.55), transparent 58%),
+    linear-gradient(180deg, #fde68a 0%, #f5c542 48%, #eab308 100%);
+  color: #1a1204;
   cursor: pointer;
   box-shadow:
-    0 24px 60px rgba(0, 31, 158, 0.28),
-    0 0 28px rgba(246, 211, 101, 0.16);
+    0 18px 42px rgba(234, 179, 8, 0.28),
+    0 0 36px rgba(245, 197, 66, 0.38);
+}
+
+.voucher-reveal:hover,
+.voucher-reveal:focus-visible {
+  box-shadow:
+    0 22px 48px rgba(234, 179, 8, 0.38),
+    0 0 46px rgba(253, 230, 138, 0.48);
 }
 
 .voucher-reveal-kicker {
-  color: #8ae1ff;
+  color: #3f2d08;
   font-size: 0.78rem;
   font-weight: 800;
   letter-spacing: 0.18em;
@@ -836,11 +859,22 @@ main,
   cursor: pointer;
 }
 
+.voucher-switcher button:hover,
+.voucher-switcher button:focus-visible,
+.voucher-toolbar button:hover,
+.voucher-toolbar button:focus-visible {
+  border-color: rgba(245, 197, 66, 0.72);
+  box-shadow: 0 0 0 1px rgba(245, 197, 66, 0.28);
+}
+
 .voucher-switcher button.is-active,
 .voucher-toolbar button.is-active {
-  background: var(--white);
-  color: #07111d;
-  border-color: var(--white);
+  background: linear-gradient(180deg, #fde68a, #f5c542);
+  color: #1a1204;
+  border-color: #f5c542;
+  box-shadow:
+    0 0 0 2px rgba(245, 197, 66, 0.42),
+    0 0 18px rgba(245, 197, 66, 0.28);
 }
 
 .voucher-recipient {
@@ -1122,10 +1156,29 @@ main,
   object-position: center;
 }
 
+.closing-banner::before,
 .closing-banner::after {
   content: '';
   position: absolute;
   inset: 0;
+}
+
+.closing-banner::after {
+  z-index: 1;
+}
+
+.closing-banner::before {
+  z-index: 2;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 16% 34%, rgba(245, 197, 66, 0.28), transparent 16%),
+    radial-gradient(circle at 48% 22%, rgba(253, 230, 138, 0.18), transparent 14%),
+    radial-gradient(circle at 78% 46%, rgba(234, 179, 8, 0.2), transparent 18%),
+    radial-gradient(circle at 62% 70%, rgba(245, 197, 66, 0.12), transparent 20%);
+}
+
+.closing-banner::after {
+  z-index: 1;
   background: linear-gradient(180deg, var(--obsidian) 0%, rgba(3, 11, 22, 0.28) 38%, var(--obsidian) 100%);
 }
 
@@ -1342,7 +1395,7 @@ main,
 
 .share-email-label {
   margin: 0 0 0.25rem;
-  color: var(--ice);
+  color: var(--gold-soft);
   font-size: 0.74rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
