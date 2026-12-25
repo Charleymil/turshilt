@@ -117,7 +117,7 @@ main,
   right: 0;
   z-index: 8;
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto 1fr;
   align-items: center;
   gap: 1rem;
   padding: 1.05rem 1.5rem;
@@ -192,10 +192,10 @@ main,
   min-height: 100svh;
   display: grid;
   align-items: center;
-  justify-items: center;
+  justify-items: start;
   padding: 7.5rem 1.25rem 8.5rem;
   overflow: hidden;
-  text-align: center;
+  text-align: left;
 }
 
 .hero-photo,
@@ -205,7 +205,7 @@ main,
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center;
+  object-position: 72% center;
 }
 
 .hero-fade,
@@ -213,14 +213,46 @@ main,
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(180deg, rgba(3, 11, 22, 0.28) 0%, rgba(3, 11, 22, 0.18) 38%, rgba(3, 11, 22, 0.72) 78%, var(--obsidian) 100%),
-    radial-gradient(70% 50% at 50% 42%, rgba(3, 11, 22, 0.08), rgba(3, 11, 22, 0.42));
+    linear-gradient(90deg, rgba(3, 11, 22, 0.82) 0%, rgba(3, 11, 22, 0.55) 38%, rgba(3, 11, 22, 0.12) 68%, rgba(3, 11, 22, 0.08) 100%),
+    linear-gradient(180deg, rgba(3, 11, 22, 0.22) 0%, rgba(3, 11, 22, 0.08) 42%, rgba(3, 11, 22, 0.7) 82%, var(--obsidian) 100%);
 }
 
 .hero-inner {
   position: relative;
   z-index: 1;
-  width: min(860px, 100%);
+  width: min(640px, 100%);
+  margin-left: max(0px, calc((100% - 1180px) / 2));
+}
+
+.festive-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  margin: 0 auto 1.1rem;
+  color: #8ae1ff;
+}
+
+.festive-divider::before,
+.festive-divider::after {
+  content: '';
+  width: min(120px, 22vw);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #f6d365, transparent);
+}
+
+.festive-pine {
+  width: 22px;
+  height: 26px;
+}
+
+.festive-star {
+  width: 7px;
+  height: 7px;
+  background: #fde68a;
+  transform: rotate(45deg);
+  box-shadow: 0 0 10px rgba(246, 211, 101, 0.7);
+  animation: twinkle 2.8s ease-in-out infinite;
 }
 
 .hero-kicker,
@@ -252,7 +284,7 @@ main,
 }
 
 .hero-sub {
-  margin: 0 auto;
+  margin: 0;
   max-width: 34rem;
   color: rgba(255, 255, 255, 0.82);
   font-size: clamp(1.02rem, 2vw, 1.2rem);
@@ -263,7 +295,7 @@ main,
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
+  justify-content: flex-start;
   align-items: center;
   gap: 1rem 1.25rem;
   margin-top: 1.8rem;
@@ -284,11 +316,10 @@ main,
 
 .hero-countdown {
   position: absolute;
-  left: 50%;
+  left: max(1.25rem, calc((100% - 1180px) / 2));
   bottom: 1.6rem;
   z-index: 1;
-  width: min(640px, calc(100% - 2rem));
-  transform: translateX(-50%);
+  width: min(560px, calc(100% - 2.5rem));
 }
 
 .countdown,
@@ -717,14 +748,16 @@ main,
   width: min(520px, 100%);
   margin: 0 auto;
   padding: 2.1rem 1.4rem;
-  border: 1px solid rgba(138, 225, 255, 0.28);
+  border: 1px solid rgba(246, 211, 101, 0.38);
   border-radius: 28px;
   background:
-    radial-gradient(80% 80% at 50% 0%, rgba(138, 225, 255, 0.16), transparent 60%),
+    radial-gradient(80% 80% at 50% 0%, rgba(246, 211, 101, 0.16), transparent 60%),
     linear-gradient(180deg, #023667, #001f9e);
   color: #fff;
   cursor: pointer;
-  box-shadow: 0 24px 60px rgba(0, 31, 158, 0.28);
+  box-shadow:
+    0 24px 60px rgba(0, 31, 158, 0.28),
+    0 0 28px rgba(246, 211, 101, 0.16);
 }
 
 .voucher-reveal-kicker {
@@ -991,6 +1024,12 @@ main,
   width: min(180px, 52vw);
 }
 
+@keyframes twinkle {
+  50% {
+    opacity: 0.45;
+  }
+}
+
 @keyframes voucher-in {
   from {
     opacity: 0;
@@ -1087,6 +1126,58 @@ main,
 
 .share-header p {
   color: var(--muted);
+}
+
+.share-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+.share-gate {
+  display: grid;
+  place-items: center;
+}
+
+.admin-card {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: 0.9rem;
+  width: min(420px, calc(100% - 2rem));
+  padding: 1.6rem 1.3rem 1.4rem;
+  border-radius: 24px;
+  background: var(--glass);
+  border: 1px solid var(--line);
+  text-align: center;
+}
+
+.admin-card img,
+.admin-card .brand-logo img {
+  width: 148px;
+  margin: 0 auto;
+}
+
+.admin-card label {
+  display: grid;
+  gap: 0.4rem;
+  text-align: left;
+  font-weight: 700;
+}
+
+.admin-card input {
+  width: 100%;
+  padding: 0.8rem 0.9rem;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: rgba(3, 11, 22, 0.55);
+  color: var(--white);
+}
+
+.admin-error {
+  margin: 0;
+  color: #f6d365;
 }
 
 .share-layout {
@@ -1235,8 +1326,30 @@ main,
 
 @media (max-width: 859px) {
   .site-header {
-    grid-template-columns: 1fr auto;
+    grid-template-columns: 1fr;
     padding: 0.8rem 0.9rem 0.7rem;
+  }
+
+  .hero {
+    justify-items: stretch;
+    text-align: left;
+    padding: 8.4rem 1rem 9.2rem;
+  }
+
+  .hero-inner,
+  .hero-countdown {
+    margin-left: 0;
+    left: 1rem;
+  }
+
+  .hero-photo {
+    object-position: 78% center;
+  }
+
+  .hero-fade {
+    background:
+      linear-gradient(180deg, rgba(3, 11, 22, 0.55) 0%, rgba(3, 11, 22, 0.42) 46%, rgba(3, 11, 22, 0.78) 82%, var(--obsidian) 100%),
+      linear-gradient(90deg, rgba(3, 11, 22, 0.7), rgba(3, 11, 22, 0.28));
   }
 
   .site-nav {

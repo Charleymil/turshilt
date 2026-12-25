@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom'
 import { greetingConfig } from '../config/greetingConfig'
 import { BrandLogo } from './BrandLogo'
 
@@ -20,9 +19,6 @@ export function Footer() {
         </a>
       </address>
       <p className="footer-copy">{footer.copyright}</p>
-      <Link className="footer-share" to="/share">
-        {footer.shareLinkLabel}
-      </Link>
     </footer>
   )
 }

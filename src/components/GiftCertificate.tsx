@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { greetingConfig, type VoucherTierId } from '../config/greetingConfig'
 import type { GreetingPersonalization, VoucherSelection } from '../lib/personalization'
+import { FestiveDivider } from './FestiveDivider'
 import { FireworksCanvas } from './FireworksCanvas'
 
 interface GiftCertificateProps {
@@ -36,6 +37,7 @@ export function GiftCertificate({ personalization, selection }: GiftCertificateP
     <section className="band voucher-section" id="voucher">
       <FireworksCanvas burstKey={burstKey} />
       <div className="section">
+        <FestiveDivider />
         <div className="section-heading">
           <p className="section-kicker">{voucher.kicker}</p>
           <h2>{voucher.title}</h2>

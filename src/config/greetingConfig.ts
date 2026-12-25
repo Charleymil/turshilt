@@ -146,6 +146,11 @@ export interface ShareConfig {
   openLabel: string
   emptyState: string
   backLabel: string
+  adminTitle: string
+  adminPasswordLabel: string
+  adminSubmit: string
+  adminError: string
+  adminLogout: string
   publicOrigin: string
   copySubjectLabel: string
   copyEmailLabel: string
@@ -234,6 +239,7 @@ export interface UiLabels {
 }
 
 export interface GreetingConfig {
+  adminPassword: string
   meta: {
     title: string
     description: string
@@ -265,6 +271,7 @@ export interface GreetingConfig {
 }
 
 export const greetingConfig: GreetingConfig = {
+  adminPassword: 'isa2027',
   meta: {
     title: 'ISA — 2027 оны шинэ жилийн мэндчилгээ',
     description:
@@ -593,6 +600,11 @@ export const greetingConfig: GreetingConfig = {
     openLabel: 'Нээх',
     emptyState: 'Байгууллагын нэр оруулаад холбоос үүсгэнэ үү.',
     backLabel: 'Мэндчилгээ рүү буцах',
+    adminTitle: 'Админ нэвтрэх',
+    adminPasswordLabel: 'Нууц үг',
+    adminSubmit: 'Нэвтрэх',
+    adminError: 'Нууц үг буруу байна',
+    adminLogout: 'Гарах',
     publicOrigin: 'https://inetrnational-standar-academy.apps.grok.bot',
     copySubjectLabel: 'Гарчиг хуулах',
     copyEmailLabel: 'Имэйл загвар хуулах',

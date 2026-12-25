@@ -14,10 +14,10 @@ export function HeroSection({ personalization, onCelebrate }: HeroSectionProps) 
     <section className="hero" id="top">
       <img
         className="hero-photo"
-        src="/images/isa-hero-winter.jpg"
+        src="/images/isa-hero-newyear.jpg?v=1"
         alt=""
-        width={1280}
-        height={720}
+        width={1600}
+        height={900}
       />
       <div className="hero-fade" aria-hidden="true" />
       <div className="hero-inner">

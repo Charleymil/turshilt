@@ -1,10 +1,10 @@
-import { Link, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import { greetingConfig } from '../config/greetingConfig'
 import { readVoucherSelection } from '../lib/personalization'
 import { BrandLogo } from './BrandLogo'
 
 export function SiteHeader() {
-  const { nav, share, organization } = greetingConfig
+  const { nav, organization } = greetingConfig
   const [params] = useSearchParams()
   const voucher = readVoucherSelection(params.toString())
 
@@ -21,9 +21,6 @@ export function SiteHeader() {
         </a>
         <a href="#contact">{nav.contact}</a>
       </nav>
-      <Link className="btn btn-primary header-cta" to="/share">
-        {share.headerCta}
-      </Link>
     </header>
   )
 }
