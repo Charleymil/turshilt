@@ -146,6 +146,25 @@ export interface ShareConfig {
   openLabel: string
   emptyState: string
   backLabel: string
+  publicOrigin: string
+  copySubjectLabel: string
+  copyEmailLabel: string
+  emailCopiedLabel: string
+  emailPreviewLabel: string
+  email: {
+    subjectDefault: string
+    subjectWithName: string
+    salutation: string
+    defaultRecipient: string
+    defaultBody: string
+    voucherMention: string
+    ctaWithVoucher: string
+    ctaWithoutVoucher: string
+    signatureName: string
+    signatureEmail: string
+    signatureWebsite: string
+    signatureAddress: string
+  }
 }
 
 export interface FooterConfig {
@@ -567,13 +586,35 @@ export const greetingConfig: GreetingConfig = {
     bulkPlaceholder: 'Монгол Банк\nГоломт Банк\nЭрдэнэс Тавантолгой',
     bulkHint: 'Мөр бүрт нэг байгууллагын нэр бичнэ үү.',
     generateLabel: 'Холбоос үүсгэх',
-    copyLabel: 'Хуулах',
+    copyLabel: 'Линк хуулах',
     copiedLabel: 'Хууллаа',
     copyAllLabel: 'Бүх холбоосыг хуулах',
     previewLabel: 'Урьдчилан харах',
     openLabel: 'Нээх',
     emptyState: 'Байгууллагын нэр оруулаад холбоос үүсгэнэ үү.',
     backLabel: 'Мэндчилгээ рүү буцах',
+    publicOrigin: 'https://inetrnational-standar-academy.apps.grok.bot',
+    copySubjectLabel: 'Гарчиг хуулах',
+    copyEmailLabel: 'Имэйл загвар хуулах',
+    emailCopiedLabel: 'Хуулагдлаа — имэйл дотроо Ctrl+V дарж оруулна уу',
+    emailPreviewLabel: 'Имэйлийн загвар',
+    email: {
+      subjectDefault: 'Шинэ жилийн мэндчилгээ ба сургалтын эрхийн бичиг — ISA',
+      subjectWithName:
+        'Хүндэт {org} хамт олонд шинэ оны мэнд хүргэе — Олон Улсын Стандартын Академи',
+      salutation: 'Эрхэм хүндэт {org} хамт олондоо,',
+      defaultRecipient: 'хамтрагч байгууллагын',
+      defaultBody:
+        'ISA — Олон Улсын Стандартын Академийн хамт олны өмнөөс Та бүхэнд 2027 оны шинэ жилийн баярын мэндчилгээ дэвшүүлж байна. Хамтын ажиллагаа, итгэлд тань чин сэтгэлийн талархал илэрхийлье.',
+      voucherMention:
+        'Танд зориулан сургалтын эрхийн бичиг бэлэг болгон илгээлээ. Доорх товчоор мэндчилгээ болон бэлгээ нээнэ үү.',
+      ctaWithVoucher: 'Мэндчилгээ ба эрхийн бичгээ нээх',
+      ctaWithoutVoucher: 'Шинэ жилийн мэндчилгээ нээх',
+      signatureName: 'Олон Улсын Стандартын Академи (ISA)',
+      signatureEmail: 'training@isa.edu.mn',
+      signatureWebsite: 'https://www.isa.edu.mn',
+      signatureAddress: 'Чингэлтэй дүүрэг, 6-р хороо, 14-р байр, 8 давхар, 802 тоот',
+    },
   },
 
   footer: {

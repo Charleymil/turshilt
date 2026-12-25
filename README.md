@@ -17,6 +17,7 @@ npm run dev
 - Өөрийн мэндчилгээний текст `/share` хуудасны `Мэндчилгээний өөрийн текст` талбарт бичигдэнэ
 - Эрхийн бичиг: `/?voucher=100`, `/?voucher=300`, `/?voucher=400`, `/?voucher=none`
 - Холбоос үүсгэгч: `/share`
+- Имэйл илгээхдээ `/share` дээр гарчиг болон имэйл загварыг хуулж Gmail, Outlook руу буулгана
 - Гарын үсэг: `letter.signature.directorName`, `photoUrl`, `signatureUrl` талбарыг бөглөнө
 
 ## Лого

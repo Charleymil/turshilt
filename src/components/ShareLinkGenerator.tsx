@@ -6,11 +6,18 @@ import {
   parseOrganizationList,
 } from '../lib/personalization'
 import type { VoucherTierId } from '../config/greetingConfig'
+import {
+  buildGreetingEmailHtml,
+  buildGreetingEmailPlain,
+  buildGreetingEmailSubject,
+  copyRichEmail,
+} from '../lib/emailTemplate'
 
 interface GeneratedLink {
   organizationName: string
   path: string
   url: string
+  publicUrl: string
 }
 
 function safeDecode(url: string): string {
@@ -30,9 +37,30 @@ export function ShareLinkGenerator() {
   const [links, setLinks] = useState<GeneratedLink[]>([])
   const [copiedKey, setCopiedKey] = useState('')
   const [previewPath, setPreviewPath] = useState('')
+  const [emailOrg, setEmailOrg] = useState('')
+  const [generatedNote, setGeneratedNote] = useState('')
+  const [generatedVoucher, setGeneratedVoucher] = useState<VoucherTierId | 'none'>('none')
   const resultsRef = useRef<HTMLDivElement | null>(null)
 
   const origin = useMemo(() => window.location.origin, [])
+  const activeLink = links.find((link) => link.organizationName === emailOrg) ?? links[0]
+  const emailSubject = activeLink ? buildGreetingEmailSubject(activeLink.organizationName) : ''
+  const emailHtml = activeLink
+    ? buildGreetingEmailHtml({
+        organizationName: activeLink.organizationName,
+        note: generatedNote,
+        voucher: generatedVoucher,
+        greetingUrl: activeLink.publicUrl,
+      })
+    : ''
+  const emailPlain = activeLink
+    ? buildGreetingEmailPlain({
+        organizationName: activeLink.organizationName,
+        note: generatedNote,
+        voucher: generatedVoucher,
+        greetingUrl: activeLink.publicUrl,
+      })
+    : ''
 
   const generate = () => {
     const names = [
@@ -44,23 +72,38 @@ export function ShareLinkGenerator() {
       organizationName,
       path: buildGreetingPath(organizationName, note, voucher),
       url: buildGreetingUrl(origin, organizationName, note, voucher),
+      publicUrl: buildGreetingUrl(share.publicOrigin, organizationName, note, voucher),
     }))
     setLinks(next)
     setPreviewPath(next[0]?.path ?? '')
+    setEmailOrg(next[0]?.organizationName ?? '')
+    setGeneratedNote(note)
+    setGeneratedVoucher(voucher)
     setCopiedKey('')
     window.requestAnimationFrame(() => {
       resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
     })
   }
 
+  const markCopied = (key: string) => {
+    setCopiedKey(key)
+    window.setTimeout(() => setCopiedKey(''), 2800)
+  }
+
   const copyText = async (text: string, key: string) => {
     try {
       await navigator.clipboard.writeText(text)
-      setCopiedKey(key)
-      window.setTimeout(() => setCopiedKey(''), 1800)
+      markCopied(key)
     } catch {
       setCopiedKey('')
     }
+  }
+
+  const copyEmail = async () => {
+    if (!emailHtml) return
+    const copied = await copyRichEmail(emailHtml, emailPlain)
+    if (copied) markCopied('email')
+    else setCopiedKey('')
   }
 
   return (
@@ -155,7 +198,10 @@ export function ShareLinkGenerator() {
                     <button
                       className="btn btn-ghost"
                       type="button"
-                      onClick={() => setPreviewPath(link.path)}
+                      onClick={() => {
+                        setPreviewPath(link.path)
+                        setEmailOrg(link.organizationName)
+                      }}
                     >
                       {share.previewLabel}
                     </button>
@@ -166,6 +212,32 @@ export function ShareLinkGenerator() {
                 </li>
               ))}
             </ul>
+
+            {activeLink ? (
+              <div className="share-email">
+                <div className="share-email-subject">
+                  <div>
+                    <p className="share-email-label">{share.emailPreviewLabel}</p>
+                    <strong>{emailSubject}</strong>
+                  </div>
+                  <button
+                    className="btn btn-ghost"
+                    type="button"
+                    onClick={() => copyText(emailSubject, 'subject')}
+                  >
+                    {copiedKey === 'subject' ? share.copiedLabel : share.copySubjectLabel}
+                  </button>
+                </div>
+                <iframe
+                  className="share-email-frame"
+                  title={share.emailPreviewLabel}
+                  srcDoc={emailHtml}
+                />
+                <button className="btn btn-primary" type="button" onClick={copyEmail}>
+                  {copiedKey === 'email' ? share.emailCopiedLabel : share.copyEmailLabel}
+                </button>
+              </div>
+            ) : null}
           </>
         )}
 
