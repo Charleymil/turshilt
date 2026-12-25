@@ -194,8 +194,8 @@ export interface VoucherConfig {
   title: string
   intro: string
   switcherLabel: string
-  frontLabel: string
-  backLabel: string
+  rotateHint: string
+  spinLabel: string
   frontTitle: string
   kindLabel: string
   courseLabel: string
@@ -527,8 +527,8 @@ export const greetingConfig: GreetingConfig = {
     intro:
       'ISA — Олон Улсын Стандартын Академийн сургалтын эрхийн бичгийг хамтрагч байгууллагадаа зориулан нээж үзнэ үү.',
     switcherLabel: 'Эрхийн бичгийн дүн',
-    frontLabel: 'Нүүр тал',
-    backLabel: 'Ар тал',
+    rotateHint: 'Картаа чирж 360° эргүүлж харна уу',
+    spinLabel: 'Эргүүлэх',
     frontTitle: 'ЭРХИЙН БИЧИГ',
     kindLabel: 'Сургалтын эрхийн бичиг',
     courseLabel: 'Сургалтын',
