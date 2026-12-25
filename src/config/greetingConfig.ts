@@ -8,7 +8,7 @@
  *   /?to=Байгууллагын+нэр&note=Нэмэлт+мэндчилгээ
  *
  * Event invitation:
- *   Set `event.enabled` to true/false. Update date, program, and venue in seconds.
+ *   Keep `event.enabled` false unless a real partner invitation is confirmed.
  *
  * Greeting cards / video:
  *   Drop a YouTube or MP4 URL into `cards[].videoUrl`. Leave empty to show the written greeting.
@@ -411,7 +411,7 @@ export const greetingConfig: GreetingConfig = {
 
   event: {
     // Set to false to hide the invitation block. Update date, program, and venue here.
-    enabled: true,
+    enabled: false,
     kicker: 'Хамтрагч байгууллагын урилга',
     title: '2027 оныг хамтдаа угтъя',
     intro:

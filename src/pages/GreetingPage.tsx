@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { ConfettiBurst } from '../components/ConfettiBurst'
-import { EventInvitation } from '../components/EventInvitation'
 import { Footer } from '../components/Footer'
 import { GreetingLetter } from '../components/GreetingLetter'
 import { HeroSection } from '../components/HeroSection'
@@ -30,8 +29,10 @@ export function GreetingPage() {
         <GreetingLetter personalization={personalization} />
         <VideoGreetings />
         <HighlightsSection />
-        <EventInvitation />
       </main>
+      <div className="closing-banner" aria-hidden="true">
+        <img src="/images/isa-gala-winter.jpg" alt="" width={1280} height={720} />
+      </div>
       <Footer />
       <span className="sr-only">{greetingConfig.meta.description}</span>
     </div>
