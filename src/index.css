@@ -89,18 +89,10 @@ p {
     linear-gradient(180deg, var(--obsidian), var(--sapphire) 42%, var(--sapphire-2));
 }
 
-.snowfall-canvas,
 .confetti-canvas {
   position: fixed;
   inset: 0;
   pointer-events: none;
-}
-
-.snowfall-canvas {
-  z-index: 6;
-}
-
-.confetti-canvas {
   z-index: 7;
 }
 
