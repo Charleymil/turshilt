@@ -6,6 +6,7 @@ import {
   parseOrganizationList,
 } from '../lib/personalization'
 import type { VoucherTierId } from '../config/greetingConfig'
+import { createVoucherCode } from '../lib/voucherClaim'
 import {
   buildGreetingEmailHtml,
   buildGreetingEmailPlain,
@@ -18,6 +19,7 @@ interface GeneratedLink {
   path: string
   url: string
   publicUrl: string
+  code: string
 }
 
 function safeDecode(url: string): string {
@@ -68,12 +70,16 @@ export function ShareLinkGenerator() {
       ...parseOrganizationList(bulk),
     ]
     const unique = parseOrganizationList(names.join('\n'))
-    const next = unique.map((organizationName) => ({
-      organizationName,
-      path: buildGreetingPath(organizationName, note, voucher),
-      url: buildGreetingUrl(origin, organizationName, note, voucher),
-      publicUrl: buildGreetingUrl(share.publicOrigin, organizationName, note, voucher),
-    }))
+    const next = unique.map((organizationName) => {
+      const code = voucher === 'none' ? '' : createVoucherCode()
+      return {
+        organizationName,
+        code,
+        path: buildGreetingPath(organizationName, note, voucher, code),
+        url: buildGreetingUrl(origin, organizationName, note, voucher, code),
+        publicUrl: buildGreetingUrl(share.publicOrigin, organizationName, note, voucher, code),
+      }
+    })
     setLinks(next)
     setPreviewPath(next[0]?.path ?? '')
     setEmailOrg(next[0]?.organizationName ?? '')
@@ -185,6 +191,7 @@ export function ShareLinkGenerator() {
                 <li key={link.organizationName}>
                   <div>
                     <strong>{link.organizationName}</strong>
+                    {link.code ? <code>{link.code}</code> : null}
                     <code>{safeDecode(link.url)}</code>
                   </div>
                   <div className="share-item-actions">

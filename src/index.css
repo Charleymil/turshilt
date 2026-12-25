@@ -1536,6 +1536,159 @@ main,
   }
 }
 
+.voucher-claim {
+  display: grid;
+  gap: 0.75rem;
+  width: min(520px, 100%);
+  margin: 1.4rem auto 0;
+  padding: 1.15rem 1.1rem 1.2rem;
+  border-radius: 22px;
+  border: 1px solid rgba(245, 197, 66, 0.42);
+  background: rgba(6, 22, 43, 0.78);
+  text-align: left;
+}
+
+.voucher-claim.is-confirmed {
+  text-align: center;
+  justify-items: center;
+}
+
+.voucher-claim-kicker {
+  margin: 0;
+  color: var(--gold-soft);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.voucher-claim label,
+.share-claims-gate label {
+  display: grid;
+  gap: 0.35rem;
+  font-weight: 700;
+}
+
+.voucher-claim input,
+.share-claims-gate input,
+.share-claims-toolbar input {
+  width: 100%;
+  padding: 0.75rem 0.85rem;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: rgba(3, 11, 22, 0.55);
+  color: var(--white);
+}
+
+.voucher-claim-submit {
+  min-height: 46px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fde68a 0%, #f5c542 52%, #eab308 100%);
+  color: #1a1204;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.voucher-claim-submit:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.voucher-claim-code,
+.voucher-claim-assigned {
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: clamp(1.5rem, 4vw, 2rem);
+  letter-spacing: 0.08em;
+  color: var(--gold-soft);
+}
+
+.voucher-claim-note,
+.voucher-claim-error {
+  margin: 0;
+  color: var(--muted);
+}
+
+.voucher-claim-error {
+  color: #f6d365;
+}
+
+.share-claims {
+  width: min(980px, 100%);
+  margin: 1.4rem auto 0;
+  padding: 1.25rem;
+  border-radius: 24px;
+  background: var(--glass);
+  border: 1px solid rgba(245, 197, 66, 0.28);
+}
+
+.share-claims-head,
+.share-claims-toolbar,
+.share-claims-gate {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: end;
+  justify-content: space-between;
+}
+
+.share-claims h2 {
+  margin: 0.2rem 0 0;
+  font-size: clamp(1.4rem, 3vw, 1.9rem);
+}
+
+.share-claims-gate,
+.share-claims-toolbar {
+  margin-top: 1rem;
+}
+
+.share-claims-gate label,
+.share-claims-toolbar input {
+  flex: 1 1 220px;
+}
+
+.share-claims-table-wrap {
+  margin-top: 1rem;
+  overflow-x: auto;
+}
+
+.share-claims-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.share-claims-table th,
+.share-claims-table td {
+  padding: 0.7rem 0.55rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.share-claims-table th {
+  color: var(--gold-soft);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+}
+
+.share-claims-table button {
+  min-height: 34px;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid rgba(245, 197, 66, 0.55);
+  background: rgba(245, 197, 66, 0.12);
+  color: var(--gold-soft);
+  cursor: pointer;
+}
+
+.share-claims-table button.is-used {
+  border-color: var(--line);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--muted);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

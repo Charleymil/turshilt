@@ -152,6 +152,29 @@ export interface ShareConfig {
   copyEmailLabel: string
   emailCopiedLabel: string
   emailPreviewLabel: string
+  claims: {
+    kicker: string
+    title: string
+    refreshLabel: string
+    tokenLabel: string
+    tokenNeeded: string
+    openLabel: string
+    searchPlaceholder: string
+    exportLabel: string
+    empty: string
+    loadError: string
+    active: string
+    used: string
+    columns: {
+      code: string
+      organization: string
+      recipient: string
+      contact: string
+      amount: string
+      date: string
+      status: string
+    }
+  }
   email: {
     subjectDefault: string
     subjectWithName: string
@@ -210,6 +233,20 @@ export interface VoucherConfig {
   revealLabel: string
   replayLabel: string
   trainingsLabel: string
+  claim: {
+    title: string
+    organizationLabel: string
+    recipientLabel: string
+    contactLabel: string
+    noteLabel: string
+    submitLabel: string
+    submitting: string
+    confirmed: string
+    copyCode: string
+    copied: string
+    codeHint: string
+    error: string
+  }
   frontImage: string
   frontAlt: string
   backTagline: string
@@ -545,6 +582,20 @@ export const greetingConfig: GreetingConfig = {
     revealLabel: 'Бэлгийн эрхийн бичиг нээх',
     replayLabel: 'Салют дахин асаах',
     trainingsLabel: 'Сургалтуудын хөтөлбөр үзэх',
+    claim: {
+      title: 'Хүлээн авснаа баталгаажуулах',
+      organizationLabel: 'Байгууллагын нэр',
+      recipientLabel: 'Хүлээн авсан хүний нэр',
+      contactLabel: 'Утас эсвэл имэйл',
+      noteLabel: 'Баярын мэндчилгээ / тэмдэглэл',
+      submitLabel: 'Хүлээн авснаа баталгаажуулах',
+      submitting: 'Илгээж байна…',
+      confirmed: 'Хүлээн авснаа баталгаажууллаа',
+      copyCode: 'Код хуулах',
+      copied: 'Хууллаа',
+      codeHint: 'Сургалтад бүртгүүлэхдээ энэ кодоо хэлнэ үү',
+      error: 'Баталгаажуулалт амжилтгүй боллоо.',
+    },
     frontImage: '/vouchers/voucher-front.png?v=2',
     frontAlt: 'ISA сургалтын эрхийн бичиг, нүүр тал',
     backTagline: 'МЭДЛЭГ БОЛ ӨӨРТӨӨ ӨГӨХ ХАМГИЙН ҮНЭ ЦЭНЭТЭЙ БЭЛЭГ',
@@ -605,6 +656,29 @@ export const greetingConfig: GreetingConfig = {
     copyEmailLabel: 'Имэйл загвар хуулах',
     emailCopiedLabel: 'Хуулагдлаа — имэйл дотроо Ctrl+V дарж оруулна уу',
     emailPreviewLabel: 'Имэйлийн загвар',
+    claims: {
+      kicker: 'Хүлээн авсан байгууллагууд',
+      title: 'Хүлээн авсан эрхийн бичгүүд',
+      refreshLabel: 'Шинэчлэх',
+      tokenLabel: 'Ажилтны түлхүүр',
+      tokenNeeded: 'Жагсаалтыг нээхийн тулд ажилтны түлхүүрийг оруулна уу.',
+      openLabel: 'Жагсаалт нээх',
+      searchPlaceholder: 'Код эсвэл байгууллагаар хайх',
+      exportLabel: 'Excel (CSV) татах',
+      empty: 'Одоогоор хүлээн авсан эрхийн бичиг алга.',
+      loadError: 'Жагсаалтыг уншиж чадсангүй.',
+      active: 'Идэвхтэй',
+      used: 'Ашигласан',
+      columns: {
+        code: 'Код',
+        organization: 'Байгууллага',
+        recipient: 'Хүлээн авсан хүн',
+        contact: 'Холбоо барих',
+        amount: 'Дүн',
+        date: 'Огноо',
+        status: 'Төлөв',
+      },
+    },
     email: {
       subjectDefault: 'Шинэ жилийн мэндчилгээ ба сургалтын эрхийн бичиг — ISA',
       subjectWithName:

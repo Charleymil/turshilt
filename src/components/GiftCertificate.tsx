@@ -4,13 +4,15 @@ import type { GreetingPersonalization, VoucherSelection } from '../lib/personali
 import { FestiveDivider } from './FestiveDivider'
 import { FireworksCanvas } from './FireworksCanvas'
 import { VoucherCard3D } from './VoucherCard3D'
+import { VoucherClaimForm } from './VoucherClaimForm'
 
 interface GiftCertificateProps {
   personalization: GreetingPersonalization
   selection: VoucherSelection
+  voucherCode: string
 }
 
-export function GiftCertificate({ personalization, selection }: GiftCertificateProps) {
+export function GiftCertificate({ personalization, selection, voucherCode }: GiftCertificateProps) {
   const { voucher, organization } = greetingConfig
   const locked = selection.mode === 'locked'
   const [previewTier, setPreviewTier] = useState<VoucherTierId>(voucher.defaultTier)
@@ -79,6 +81,12 @@ export function GiftCertificate({ personalization, selection }: GiftCertificateP
                 spinToken={spinToken}
               />
             </div>
+
+            <VoucherClaimForm
+              organizationName={personalization.organizationName}
+              amount={tier.id}
+              preassignedCode={voucherCode}
+            />
 
             <p className="voucher-hint">{voucher.rotateHint}</p>
 
