@@ -4,24 +4,95 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { greetingConfig } from '../config/greetingConfig'
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion'
 
-function makeSunTexture(): THREE.CanvasTexture {
-  const canvas = document.createElement('canvas')
-  canvas.width = 256
-  canvas.height = 256
-  const context = canvas.getContext('2d')
-  if (context) {
-    const glow = context.createRadialGradient(128, 128, 6, 128, 128, 124)
-    glow.addColorStop(0, 'rgba(255, 243, 196, 1)')
-    glow.addColorStop(0.18, 'rgba(255, 210, 125, 0.85)')
-    glow.addColorStop(0.42, 'rgba(245, 158, 11, 0.38)')
-    glow.addColorStop(1, 'rgba(245, 158, 11, 0)')
-    context.fillStyle = glow
-    context.fillRect(0, 0, 256, 256)
+const SUN_RADIUS = 0.48
+const ORBIT_CENTER = new THREE.Vector3(0, 1.85, 0)
+
+const sunVertexShader = `
+  varying vec3 vNormal;
+  varying vec3 vWorldPosition;
+  void main() {
+    vNormal = normalize(normalMatrix * normal);
+    vec4 world = modelMatrix * vec4(position, 1.0);
+    vWorldPosition = world.xyz;
+    gl_Position = projectionMatrix * viewMatrix * world;
   }
-  const texture = new THREE.CanvasTexture(canvas)
-  texture.colorSpace = THREE.SRGBColorSpace
-  return texture
-}
+`
+
+const sunFragmentShader = `
+  uniform float uTime;
+  varying vec3 vNormal;
+  varying vec3 vWorldPosition;
+
+  float hash(vec3 p) {
+    p = fract(p * 0.3183099 + vec3(0.1, 0.2, 0.3));
+    p *= 17.0;
+    return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+  }
+
+  float noise(vec3 p) {
+    vec3 i = floor(p);
+    vec3 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(
+      mix(mix(hash(i), hash(i + vec3(1.0, 0.0, 0.0)), f.x),
+          mix(hash(i + vec3(0.0, 1.0, 0.0)), hash(i + vec3(1.0, 1.0, 0.0)), f.x), f.y),
+      mix(mix(hash(i + vec3(0.0, 0.0, 1.0)), hash(i + vec3(1.0, 0.0, 1.0)), f.x),
+          mix(hash(i + vec3(0.0, 1.0, 1.0)), hash(i + vec3(1.0, 1.0, 1.0)), f.x), f.y),
+      f.z
+    );
+  }
+
+  float fbm(vec3 p) {
+    float value = 0.0;
+    float amplitude = 0.5;
+    for (int i = 0; i < 5; i++) {
+      value += amplitude * noise(p);
+      p = p * 2.03 + vec3(1.7, 9.2, 3.1);
+      amplitude *= 0.5;
+    }
+    return value;
+  }
+
+  void main() {
+    vec3 p = normalize(vWorldPosition) * 2.6;
+    float turbulence = fbm(p + vec3(uTime * 0.07, uTime * 0.04, -uTime * 0.03));
+    float cells = fbm(p * 2.4 - vec3(uTime * 0.05));
+    vec3 core = vec3(1.0, 0.984, 0.922);
+    vec3 gold = vec3(0.988, 0.827, 0.302);
+    vec3 amber = vec3(0.961, 0.620, 0.043);
+    vec3 limb = vec3(0.918, 0.345, 0.047);
+    vec3 color = mix(gold, amber, smoothstep(0.18, 0.72, turbulence));
+    color = mix(color, core, smoothstep(0.32, 0.86, cells) * 0.78);
+    color = mix(color, amber, smoothstep(0.55, 0.95, turbulence) * 0.35);
+    float fresnel = pow(1.0 - max(dot(normalize(vNormal), vec3(0.0, 0.0, 1.0)), 0.0), 1.55);
+    color = mix(color, limb, fresnel * 0.78);
+    color += core * 0.22;
+    gl_FragColor = vec4(color, 1.0);
+  }
+`
+
+const glowVertexShader = `
+  varying vec3 vNormal;
+  varying vec3 vViewDir;
+  void main() {
+    vec4 world = modelMatrix * vec4(position, 1.0);
+    vNormal = normalize(mat3(modelMatrix) * normal);
+    vViewDir = normalize(cameraPosition - world.xyz);
+    gl_Position = projectionMatrix * viewMatrix * world;
+  }
+`
+
+const glowFragmentShader = `
+  uniform vec3 uColor;
+  uniform float uIntensity;
+  varying vec3 vNormal;
+  varying vec3 vViewDir;
+  void main() {
+    float facing = abs(dot(normalize(vNormal), normalize(vViewDir)));
+    float glow = pow(smoothstep(0.34, 0.98, facing), 1.35);
+    gl_FragColor = vec4(uColor, glow * uIntensity);
+  }
+`
 
 export function ChristmasTree3D() {
   const mountRef = useRef<HTMLDivElement | null>(null)
@@ -54,25 +125,63 @@ export function ChristmasTree3D() {
     const tree = new THREE.Group()
     scene.add(tree)
 
-    const sunTexture = makeSunTexture()
-    const sun = new THREE.Sprite(
-      new THREE.SpriteMaterial({
-        map: sunTexture,
-        transparent: true,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
-      }),
-    )
-    sun.position.set(2.15, 3.35, 0.4)
-    sun.scale.set(2.4, 2.4, 1)
+    const sun = new THREE.Group()
+    sun.position.set(1.12, 2.92, 0.7)
     scene.add(sun)
 
+    const sunUniforms = { uTime: { value: 0 } }
+    const sunCore = new THREE.Mesh(
+      new THREE.SphereGeometry(SUN_RADIUS, 64, 64),
+      new THREE.ShaderMaterial({
+        uniforms: sunUniforms,
+        vertexShader: sunVertexShader,
+        fragmentShader: sunFragmentShader,
+        toneMapped: false,
+      }),
+    )
+    sun.add(sunCore)
+
+    const corona = new THREE.Mesh(
+      new THREE.SphereGeometry(SUN_RADIUS * 1.42, 48, 48),
+      new THREE.ShaderMaterial({
+        uniforms: {
+          uColor: { value: new THREE.Color('#F59E0B') },
+          uIntensity: { value: 0.55 },
+        },
+        vertexShader: glowVertexShader,
+        fragmentShader: glowFragmentShader,
+        side: THREE.BackSide,
+        blending: THREE.AdditiveBlending,
+        transparent: true,
+        depthWrite: false,
+        toneMapped: false,
+      }),
+    )
+    sun.add(corona)
+
+    const glowShell = new THREE.Mesh(
+      new THREE.SphereGeometry(SUN_RADIUS * 1.72, 32, 32),
+      new THREE.ShaderMaterial({
+        uniforms: {
+          uColor: { value: new THREE.Color('#FCD34D') },
+          uIntensity: { value: 0.38 },
+        },
+        vertexShader: glowVertexShader,
+        fragmentShader: glowFragmentShader,
+        side: THREE.BackSide,
+        blending: THREE.AdditiveBlending,
+        transparent: true,
+        depthWrite: false,
+        toneMapped: false,
+      }),
+    )
+    sun.add(glowShell)
+
     const sunHit = new THREE.Mesh(
-      new THREE.SphereGeometry(0.55, 12, 12),
+      new THREE.SphereGeometry(0.95, 16, 16),
       new THREE.MeshBasicMaterial({ visible: false }),
     )
-    sunHit.position.copy(sun.position)
-    scene.add(sunHit)
+    sun.add(sunHit)
 
     const hemi = new THREE.HemisphereLight(0x8ae1ff, 0x0d3b66, 0.78)
     scene.add(hemi)
@@ -81,12 +190,23 @@ export function ChristmasTree3D() {
     const sunPoint = new THREE.PointLight(0xffd27d, 18, 16)
     scene.add(sunPoint)
 
+    const orbitRadius = sun.position.distanceTo(ORBIT_CENTER)
     const syncLights = () => {
       rim.position.copy(sun.position)
       sunPoint.position.copy(sun.position)
-      sunHit.position.copy(sun.position)
     }
     syncLights()
+
+    const placeSunOnArc = (point: THREE.Vector3) => {
+      const direction = point.clone().sub(ORBIT_CENTER)
+      if (direction.lengthSq() < 0.0001) return
+      direction.normalize()
+      direction.x = THREE.MathUtils.clamp(direction.x, -0.86, 0.62)
+      direction.y = THREE.MathUtils.clamp(direction.y, -0.02, 0.62)
+      direction.normalize()
+      sun.position.copy(ORBIT_CENTER).addScaledVector(direction, orbitRadius)
+      syncLights()
+    }
 
     const loader = new GLTFLoader()
     let disposed = false
@@ -112,8 +232,8 @@ export function ChristmasTree3D() {
 
     const raycaster = new THREE.Raycaster()
     const pointerNdc = new THREE.Vector2()
-    const dragPlane = new THREE.Plane()
     const dragPoint = new THREE.Vector3()
+    const orbitSphere = new THREE.Sphere(ORBIT_CENTER, orbitRadius)
     const drag = {
       mode: 'none' as 'none' | 'sun' | 'tree',
       lastX: 0,
@@ -135,7 +255,7 @@ export function ChristmasTree3D() {
     const onPointerDown = (event: PointerEvent) => {
       drag.lastX = event.clientX
       drag.mode = hitSun(event) ? 'sun' : 'tree'
-      mount.style.cursor = drag.mode === 'sun' ? 'grabbing' : 'grab'
+      mount.style.cursor = 'grabbing'
       mount.setPointerCapture(event.pointerId)
     }
 
@@ -151,23 +271,17 @@ export function ChristmasTree3D() {
       }
       setPointer(event)
       raycaster.setFromCamera(pointerNdc, camera)
-      dragPlane.setFromNormalAndCoplanarPoint(
-        camera.getWorldDirection(new THREE.Vector3()).negate(),
-        sun.position,
-      )
-      if (raycaster.ray.intersectPlane(dragPlane, dragPoint)) {
-        sun.position.set(
-          THREE.MathUtils.clamp(dragPoint.x, -2.6, 2.8),
-          THREE.MathUtils.clamp(dragPoint.y, 0.6, 4.4),
-          THREE.MathUtils.clamp(dragPoint.z, -1.2, 1.6),
-        )
-        syncLights()
+      if (raycaster.ray.intersectSphere(orbitSphere, dragPoint)) {
+        placeSunOnArc(dragPoint)
+        return
       }
+      raycaster.ray.closestPointToPoint(ORBIT_CENTER, dragPoint)
+      placeSunOnArc(dragPoint)
     }
 
     const onPointerUp = (event: PointerEvent) => {
       drag.mode = 'none'
-      mount.style.cursor = 'grab'
+      mount.style.cursor = hitSun(event) ? 'grab' : 'grab'
       if (mount.hasPointerCapture(event.pointerId)) mount.releasePointerCapture(event.pointerId)
     }
 
@@ -191,6 +305,12 @@ export function ChristmasTree3D() {
     const started = performance.now()
     const tick = (now: number) => {
       const t = (now - started) / 1000
+      if (!reducedMotion) {
+        sunUniforms.uTime.value = t
+        sunCore.rotation.y = t * 0.12
+        corona.rotation.y = t * 0.04
+        glowShell.rotation.y = -t * 0.03
+      }
       if (!reducedMotion && drag.mode !== 'tree') {
         tree.rotation.y = t * 0.12 + drag.yaw
       } else {
@@ -211,7 +331,6 @@ export function ChristmasTree3D() {
       mount.removeEventListener('pointercancel', onPointerUp)
       renderer.dispose()
       renderer.domElement.remove()
-      sunTexture.dispose()
       scene.traverse((object) => {
         if (object instanceof THREE.Mesh) {
           object.geometry.dispose()
