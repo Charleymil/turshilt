@@ -16,7 +16,10 @@ npm run dev
 - Хувийн мэндчилгээ: `/?to=Монгол+Банк&note=Нэмэлт+үг`
 - Өөрийн мэндчилгээний текст `/share` хуудасны `Мэндчилгээний өөрийн текст` талбарт бичигдэнэ
 - Эрхийн бичиг: `/?voucher=100`, `/?voucher=300`, `/?voucher=400`, `/?voucher=none`
+- Эрхийн бичгийн код: `/?voucher=100&code=ISA-2027-4K9M`
 - Холбоос үүсгэгч: `/share`
+- Хүлээн авсан эрхийн бичгийн жагсаалт `/share` хуудсан дээр байна. Нийтлэгдсэн апп дээр жагсаалтыг `VOUCHER_STAFF_TOKEN`-оор нээнэ.
+- Имэйл мэдэгдэл `RESEND_API_KEY` эсвэл `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` тохируулсан үед `training@isa.edu.mn` руу илгээнэ.
 - Имэйл илгээхдээ `/share` дээр гарчиг болон имэйл загварыг хуулж Gmail, Outlook руу буулгана
 - Гарын үсэг: `letter.signature.directorName`, `photoUrl`, `signatureUrl` талбарыг бөглөнө
 

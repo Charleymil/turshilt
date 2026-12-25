@@ -9,11 +9,13 @@ import { SiteHeader } from '../components/SiteHeader'
 import { SnowfallCanvas } from '../components/SnowfallCanvas'
 import { greetingConfig } from '../config/greetingConfig'
 import { readPersonalization, readVoucherSelection } from '../lib/personalization'
+import { readVoucherCode } from '../lib/voucherClaim'
 
 export function GreetingPage() {
   const [params] = useSearchParams()
   const personalization = useMemo(() => readPersonalization(params.toString()), [params])
   const voucher = useMemo(() => readVoucherSelection(params.toString()), [params])
+  const voucherCode = useMemo(() => readVoucherCode(params.toString()), [params])
   const [burstKey, setBurstKey] = useState(0)
 
   return (
@@ -27,7 +29,11 @@ export function GreetingPage() {
           onCelebrate={() => setBurstKey((value) => value + 1)}
         />
         <GreetingLetter personalization={personalization} />
-        <GiftCertificate personalization={personalization} selection={voucher} />
+        <GiftCertificate
+          personalization={personalization}
+          selection={voucher}
+          voucherCode={voucherCode}
+        />
       </main>
       <div className="closing-banner" aria-hidden="true">
         <img src="/images/isa-gala-winter.jpg" alt="" width={1280} height={720} />

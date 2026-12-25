@@ -77,6 +77,7 @@ export function buildGreetingPath(
   organizationName: string,
   note = '',
   voucher: VoucherTierId | 'none' | '' = '',
+  code = '',
 ): string {
   const params = new URLSearchParams()
   const org = sanitizeQueryValue(organizationName, ORG_MAX)
@@ -84,6 +85,7 @@ export function buildGreetingPath(
   if (org) params.set('to', org)
   if (customNote) params.set('note', customNote)
   if (voucher) params.set('voucher', voucher)
+  if (code) params.set('code', code)
   const query = params.toString()
   return query ? `/?${query}` : '/'
 }
@@ -93,8 +95,9 @@ export function buildGreetingUrl(
   organizationName: string,
   note = '',
   voucher: VoucherTierId | 'none' | '' = '',
+  code = '',
 ): string {
-  return `${origin.replace(/\/$/, '')}${buildGreetingPath(organizationName, note, voucher)}`
+  return `${origin.replace(/\/$/, '')}${buildGreetingPath(organizationName, note, voucher, code)}`
 }
 
 export function parseOrganizationList(raw: string): string[] {

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { ShareLinkGenerator } from '../components/ShareLinkGenerator'
+import { VoucherClaimsTable } from '../components/VoucherClaimsTable'
 import { SnowfallCanvas } from '../components/SnowfallCanvas'
 import { greetingConfig } from '../config/greetingConfig'
 import { BrandLogo } from '../components/BrandLogo'
@@ -21,6 +22,7 @@ export function SharePage() {
       </header>
       <main>
         <ShareLinkGenerator />
+        <VoucherClaimsTable />
       </main>
     </div>
   )
