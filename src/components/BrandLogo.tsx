@@ -1,5 +1,4 @@
 import { greetingConfig } from '../config/greetingConfig'
-import { SantaHat } from './SantaHat'
 
 interface BrandLogoProps {
   variant?: 'dark' | 'light'
@@ -20,7 +19,6 @@ export function BrandLogo({
   return (
     <span className={`brand-logo ${className ?? ''}`.trim()}>
       <img src={src} alt={brand.logoAlt} width={width} height={height} />
-      <SantaHat className="brand-logo-hat" />
     </span>
   )
 }

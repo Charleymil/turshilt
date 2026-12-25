@@ -140,35 +140,29 @@ main,
   display: inline-block;
 }
 
-.brand-logo-hat {
-  position: absolute;
-  left: 2%;
-  top: -34%;
-  width: 42%;
-  transform: rotate(-16deg);
-  filter: drop-shadow(0 4px 8px rgba(3, 11, 22, 0.35));
-  pointer-events: none;
-}
-
 .globe-motif {
   position: relative;
   display: inline-grid;
   place-items: center;
-  width: 72px;
-  height: 72px;
+  width: 92px;
+  height: 104px;
+  margin-top: 0.35rem;
 }
 
 .globe-motif svg {
-  width: 64px;
-  height: 64px;
+  width: 76px;
+  height: 76px;
+  margin-top: 18px;
 }
 
 .globe-motif-hat {
   position: absolute;
-  top: -10px;
-  left: 18px;
-  width: 42px;
-  transform: rotate(-16deg);
+  top: 0;
+  left: 28px;
+  width: 52px;
+  transform: rotate(-18deg);
+  filter: drop-shadow(0 3px 6px rgba(2, 54, 103, 0.18));
+  pointer-events: none;
 }
 
 .site-nav {
