@@ -5,7 +5,8 @@ export function Footer() {
   const { footer, organization } = greetingConfig
 
   return (
-    <footer className="site-footer" id="contact">
+    <footer className="site-footer" id="footer">
+      <span id="contact" />
       <BrandLogo width={168} height={71} />
       <p className="footer-blessing">{footer.blessing}</p>
       <p className="footer-tagline">{organization.tagline}</p>

@@ -6,7 +6,6 @@ import { GiftCertificate } from '../components/GiftCertificate'
 import { GreetingLetter } from '../components/GreetingLetter'
 import { HeroSection } from '../components/HeroSection'
 import { SiteHeader } from '../components/SiteHeader'
-import { SiteSun } from '../components/SiteSun'
 import { greetingConfig, type VoucherTierId } from '../config/greetingConfig'
 import { readPersonalization } from '../lib/personalization'
 import { lookupVoucher, readVoucherCode, type VoucherLookup } from '../lib/voucherClaim'
@@ -37,11 +36,11 @@ export function GreetingPage() {
   return (
     <div className="page">
       <ConfettiBurst burstKey={burstKey} />
-      <SiteSun />
       <SiteHeader />
       <main>
         <HeroSection
           personalization={personalization}
+          hasVoucher={Boolean(issued && tierId)}
           onCelebrate={() => setBurstKey((value) => value + 1)}
         />
         <GreetingLetter personalization={personalization} />

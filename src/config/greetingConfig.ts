@@ -357,7 +357,7 @@ export const greetingConfig: GreetingConfig = {
 
   hero: {
     kicker: 'HAPPY NEW YEAR · 2027',
-    title: 'ШИНЭ ОНЫ МЭНД ХҮРГЭЕ',
+    title: 'Шинэ оны мэнд хүргэе',
     year: '2027',
     subtitle: 'Дэлхийн стандартыг Монголд',
     defaultSalutation: 'Эрхэм хүндэт хамтрагч байгууллага, түншүүд ээ,',

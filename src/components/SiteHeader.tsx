@@ -19,8 +19,9 @@ export function SiteHeader() {
         <a href={organization.trainingsUrl} target="_blank" rel="noopener noreferrer">
           {nav.trainings}
         </a>
-        <a href="#contact">{nav.contact}</a>
+        <a href="#footer">{nav.contact}</a>
       </nav>
+      <span className="site-header-spacer" aria-hidden="true" />
     </header>
   )
 }
