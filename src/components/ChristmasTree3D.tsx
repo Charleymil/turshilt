@@ -12,6 +12,8 @@ const MIN_PITCH = THREE.MathUtils.degToRad(36)
 const MAX_PITCH = THREE.MathUtils.degToRad(42)
 const CAMERA_DISTANCE = 9.1
 const CAMERA_LOOK_Y = 1.72
+const SNOW_COUNT = 76
+const TUFT_COUNT = 42
 
 const sunVertexShader = `
   varying vec3 vNormal;
@@ -235,6 +237,222 @@ function addWhiteFairyLights(
   tree.add(tip)
 }
 
+function makeSnowTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas')
+  canvas.width = 64
+  canvas.height = 64
+  const context = canvas.getContext('2d')
+  if (context) {
+    const gradient = context.createRadialGradient(32, 32, 0, 32, 32, 32)
+    gradient.addColorStop(0, 'rgba(246,250,255,1)')
+    gradient.addColorStop(0.38, 'rgba(246,250,255,0.72)')
+    gradient.addColorStop(1, 'rgba(246,250,255,0)')
+    context.fillStyle = gradient
+    context.fillRect(0, 0, 64, 64)
+  }
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.colorSpace = THREE.SRGBColorSpace
+  return texture
+}
+
+function makeTuftTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas')
+  canvas.width = 128
+  canvas.height = 128
+  const context = canvas.getContext('2d')
+  if (context) {
+    const blobs = [
+      [64, 70, 34, '#0F4D31'],
+      [46, 62, 26, '#1E6B47'],
+      [82, 64, 24, '#185C3C'],
+      [64, 52, 22, '#247A52'],
+    ] as const
+    for (const [x, y, radius, color] of blobs) {
+      const gradient = context.createRadialGradient(x, y, 2, x, y, radius)
+      gradient.addColorStop(0, color)
+      gradient.addColorStop(1, 'rgba(15,77,49,0)')
+      context.fillStyle = gradient
+      context.beginPath()
+      context.arc(x, y, radius, 0, Math.PI * 2)
+      context.fill()
+    }
+    const snow = context.createRadialGradient(64, 46, 2, 64, 50, 28)
+    snow.addColorStop(0, 'rgba(246,250,255,0.92)')
+    snow.addColorStop(0.55, 'rgba(246,250,255,0.28)')
+    snow.addColorStop(1, 'rgba(246,250,255,0)')
+    context.fillStyle = snow
+    context.beginPath()
+    context.ellipse(64, 50, 30, 18, 0, 0, Math.PI * 2)
+    context.fill()
+  }
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.colorSpace = THREE.SRGBColorSpace
+  return texture
+}
+
+function gradePinePixels(image: CanvasImageSource, width: number, height: number): THREE.CanvasTexture | null {
+  const canvas = document.createElement('canvas')
+  canvas.width = width
+  canvas.height = height
+  const context = canvas.getContext('2d')
+  if (!context) return null
+  context.drawImage(image, 0, 0, width, height)
+  const pixels = context.getImageData(0, 0, width, height)
+  const data = pixels.data
+  for (let index = 0; index < data.length; index += 4) {
+    const red = data[index]
+    const green = data[index + 1]
+    const blue = data[index + 2]
+    const luma = red * 0.2126 + green * 0.7152 + blue * 0.0722
+    const max = Math.max(red, green, blue)
+    const min = Math.min(red, green, blue)
+    const saturation = max === 0 ? 0 : (max - min) / max
+    if (luma > 168 && saturation < 0.38) {
+      const lift = Math.min(1, (luma - 168) / 70)
+      data[index] = Math.round(red + (246 - red) * (0.62 + lift * 0.32))
+      data[index + 1] = Math.round(green + (250 - green) * (0.62 + lift * 0.32))
+      data[index + 2] = Math.round(blue + (255 - blue) * (0.62 + lift * 0.32))
+    } else if (luma < 148) {
+      const tone = luma / 148
+      const targetRed = 15 + (30 - 15) * tone
+      const targetGreen = 77 + (107 - 77) * tone
+      const targetBlue = 49 + (71 - 49) * tone
+      data[index] = Math.round(red * 0.28 + targetRed * 0.72)
+      data[index + 1] = Math.round(green * 0.28 + targetGreen * 0.72)
+      data[index + 2] = Math.round(blue * 0.28 + targetBlue * 0.72)
+    }
+  }
+  context.putImageData(pixels, 0, 0)
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.colorSpace = THREE.SRGBColorSpace
+  texture.needsUpdate = true
+  return texture
+}
+
+function freshenPineMaterials(model: THREE.Object3D) {
+  model.traverse((object) => {
+    if (!(object instanceof THREE.Mesh)) return
+    const materials = Array.isArray(object.material) ? object.material : [object.material]
+    const next = materials.map((material) => {
+      const cloned = material.clone()
+      if (cloned instanceof THREE.MeshStandardMaterial || cloned instanceof THREE.MeshPhysicalMaterial) {
+        cloned.roughness = 0.78
+        cloned.metalness = Math.min(cloned.metalness, 0.06)
+        const map = cloned.map
+        const image = map?.image as (CanvasImageSource & { width?: number; height?: number }) | undefined
+        if (map && image && image.width && image.height) {
+          const graded = gradePinePixels(image, image.width, image.height)
+          if (graded) {
+            graded.flipY = map.flipY
+            graded.wrapS = map.wrapS
+            graded.wrapT = map.wrapT
+            cloned.map = graded
+          }
+        }
+        cloned.needsUpdate = true
+      }
+      return cloned
+    })
+    object.material = Array.isArray(object.material) ? next : next[0]
+  })
+}
+
+function addFoliageTufts(tree: THREE.Group, box: THREE.Box3, texture: THREE.CanvasTexture) {
+  const height = Math.max(box.max.y - box.min.y, 0.001)
+  const radius = Math.max(box.max.x - box.min.x, box.max.z - box.min.z) * 0.5
+  const centerX = (box.min.x + box.max.x) * 0.5
+  const centerZ = (box.min.z + box.max.z) * 0.5
+  for (let index = 0; index < TUFT_COUNT; index += 1) {
+    const t = index / (TUFT_COUNT - 1)
+    const y = box.min.y + height * (0.2 + t * 0.7)
+    const ring = radius * (1 - t * 0.86) * 0.9
+    const angle = index * 2.399963 + 0.4
+    const tuft = new THREE.Sprite(
+      new THREE.SpriteMaterial({
+        map: texture,
+        transparent: true,
+        depthWrite: false,
+        opacity: 0.78,
+      }),
+    )
+    tuft.position.set(centerX + Math.cos(angle) * ring, y, centerZ + Math.sin(angle) * ring)
+    tuft.scale.set(0.34 + (index % 4) * 0.04, 0.26 + (index % 3) * 0.03, 1)
+    tree.add(tuft)
+  }
+}
+
+interface TreeSnow {
+  points: THREE.Points | null
+  speeds: Float32Array
+  drifts: Float32Array
+  phases: Float32Array
+  minY: number
+  maxY: number
+  radius: number
+  centerX: number
+  centerZ: number
+}
+
+function createTreeSnow(box: THREE.Box3, texture: THREE.CanvasTexture): TreeSnow {
+  const radius = Math.max(box.max.x - box.min.x, box.max.z - box.min.z) * 0.62
+  const centerX = (box.min.x + box.max.x) * 0.5
+  const centerZ = (box.min.z + box.max.z) * 0.5
+  const minY = box.min.y - 0.08
+  const maxY = box.max.y + 0.72
+  const positions = new Float32Array(SNOW_COUNT * 3)
+  const speeds = new Float32Array(SNOW_COUNT)
+  const drifts = new Float32Array(SNOW_COUNT)
+  const phases = new Float32Array(SNOW_COUNT)
+  for (let index = 0; index < SNOW_COUNT; index += 1) {
+    const angle = Math.random() * Math.PI * 2
+    const dist = Math.sqrt(Math.random()) * radius
+    positions[index * 3] = centerX + Math.cos(angle) * dist
+    positions[index * 3 + 1] = minY + Math.random() * (maxY - minY)
+    positions[index * 3 + 2] = centerZ + Math.sin(angle) * dist
+    speeds[index] = 0.11 + Math.random() * 0.14
+    drifts[index] = 0.04 + Math.random() * 0.08
+    phases[index] = Math.random() * Math.PI * 2
+  }
+  const geometry = new THREE.BufferGeometry()
+  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3))
+  const points = new THREE.Points(
+    geometry,
+    new THREE.PointsMaterial({
+      map: texture,
+      color: 0xf6faff,
+      size: 0.046,
+      transparent: true,
+      opacity: 0.72,
+      depthWrite: false,
+      blending: THREE.NormalBlending,
+      sizeAttenuation: true,
+    }),
+  )
+  return { points, speeds, drifts, phases, minY, maxY, radius, centerX, centerZ }
+}
+
+function updateTreeSnow(snow: TreeSnow, time: number, delta: number) {
+  const points = snow.points
+  if (!points) return
+  const positions = points.geometry.getAttribute('position')
+  for (let index = 0; index < SNOW_COUNT; index += 1) {
+    let x = positions.getX(index)
+    let y = positions.getY(index) - snow.speeds[index] * delta
+    let z = positions.getZ(index)
+    x += Math.sin(time * 0.42 + snow.phases[index]) * snow.drifts[index] * delta
+    z += Math.cos(time * 0.34 + snow.phases[index]) * snow.drifts[index] * 0.7 * delta
+    if (y < snow.minY) {
+      const angle = Math.random() * Math.PI * 2
+      const dist = Math.sqrt(Math.random()) * snow.radius
+      x = snow.centerX + Math.cos(angle) * dist
+      y = snow.maxY
+      z = snow.centerZ + Math.sin(angle) * dist
+    }
+    positions.setXYZ(index, x, y, z)
+  }
+  positions.needsUpdate = true
+}
+
 function twinkleFairyLights(fairy: FairyLights, time: number) {
   const bulbs = fairy.bulbs
   if (!bulbs) return
@@ -379,6 +597,19 @@ export function ChristmasTree3D() {
 
     const glowTexture = makeWhiteGlowTexture()
     const starTexture = makeStarTexture()
+    const snowTexture = makeSnowTexture()
+    const tuftTexture = makeTuftTexture()
+    const treeSnow: TreeSnow = {
+      points: null,
+      speeds: new Float32Array(SNOW_COUNT),
+      drifts: new Float32Array(SNOW_COUNT),
+      phases: new Float32Array(SNOW_COUNT),
+      minY: 0,
+      maxY: 1,
+      radius: 1,
+      centerX: 0,
+      centerZ: 0,
+    }
     const fairy = {
       bulbs: null as THREE.InstancedMesh | null,
       glows: [] as THREE.Sprite[],
@@ -400,9 +631,15 @@ export function ChristmasTree3D() {
             object.receiveShadow = false
           }
         })
+        freshenPineMaterials(model)
         tree.add(model)
         tree.updateMatrixWorld(true)
-        addWhiteFairyLights(tree, new THREE.Box3().setFromObject(model), glowTexture, starTexture, fairy)
+        const box = new THREE.Box3().setFromObject(model)
+        addWhiteFairyLights(tree, box, glowTexture, starTexture, fairy)
+        addFoliageTufts(tree, box, tuftTexture)
+        const snowfall = createTreeSnow(box, snowTexture)
+        if (snowfall.points) scene.add(snowfall.points)
+        Object.assign(treeSnow, snowfall)
         setReady(true)
       },
       undefined,
@@ -493,13 +730,17 @@ export function ChristmasTree3D() {
 
     let frame = 0
     const started = performance.now()
+    let lastTick = started
     const tick = (now: number) => {
       const t = (now - started) / 1000
+      const delta = Math.min(0.05, (now - lastTick) / 1000)
+      lastTick = now
       if (!reducedMotion) {
         sunUniforms.uTime.value = t
         sunCore.rotation.y = t * 0.12
         corona.rotation.y = t * 0.04
         glowShell.rotation.y = -t * 0.03
+        updateTreeSnow(treeSnow, t, delta)
       }
       twinkleFairyLights(fairy, reducedMotion ? 0 : t)
       if (!reducedMotion && drag.mode !== 'tree') {
@@ -522,10 +763,12 @@ export function ChristmasTree3D() {
       mount.removeEventListener('pointercancel', onPointerUp)
       glowTexture.dispose()
       starTexture.dispose()
+      snowTexture.dispose()
+      tuftTexture.dispose()
       renderer.dispose()
       renderer.domElement.remove()
       scene.traverse((object) => {
-        if (object instanceof THREE.Mesh) {
+        if (object instanceof THREE.Mesh || object instanceof THREE.Points) {
           object.geometry.dispose()
           const material = object.material
           if (Array.isArray(material)) material.forEach((item) => item.dispose())

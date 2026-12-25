@@ -6,7 +6,6 @@ import { GiftCertificate } from '../components/GiftCertificate'
 import { GreetingLetter } from '../components/GreetingLetter'
 import { HeroSection } from '../components/HeroSection'
 import { SiteHeader } from '../components/SiteHeader'
-import { SnowfallCanvas } from '../components/SnowfallCanvas'
 import { greetingConfig } from '../config/greetingConfig'
 import { readPersonalization, readVoucherSelection } from '../lib/personalization'
 import { readVoucherCode } from '../lib/voucherClaim'
@@ -20,7 +19,6 @@ export function GreetingPage() {
 
   return (
     <div className="page">
-      <SnowfallCanvas />
       <ConfettiBurst burstKey={burstKey} />
       <SiteHeader />
       <main>

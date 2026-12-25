@@ -38,8 +38,6 @@ export interface ClaimRecord {
   redeemedAt: string | null
 }
 
-const claimHits = new Map<string, number[]>()
-
 function clean(value: unknown, max: number): string {
   if (typeof value !== 'string') return ''
   return Array.from(value)
@@ -91,16 +89,24 @@ function newCode(): string {
   return `ISA-2027-${suffix}`
 }
 
-function allowClaim(request: Request): boolean {
+async function allowClaim(request: Request): Promise<boolean> {
   const key = clientKey(request)
-  const now = Date.now()
-  const recent = (claimHits.get(key) ?? []).filter((time) => now - time < 10 * 60 * 1000)
-  if (recent.length >= 8) {
-    claimHits.set(key, recent)
-    return false
-  }
-  recent.push(now)
-  claimHits.set(key, recent)
+  await sql(`delete from voucher_claim_attempts where attempted_at < now() - interval '10 minutes'`)
+  const rows = await sql<{ count: string }>(
+    `select count(*)::text as count
+     from voucher_claim_attempts
+     where client_key = $1
+       and attempted_at > now() - interval '10 minutes'`,
+    [key],
+  )
+  if (Number(rows[0]?.count ?? 0) >= 8) return false
+  const total = await sql<{ count: string }>(
+    `select count(*)::text as count
+     from voucher_claim_attempts
+     where attempted_at > now() - interval '10 minutes'`,
+  )
+  if (Number(total[0]?.count ?? 0) >= 40) return false
+  await sql(`insert into voucher_claim_attempts (client_key) values ($1)`, [key])
   return true
 }
 
@@ -117,7 +123,7 @@ async function readJson(request: Request): Promise<Record<string, unknown> | nul
 }
 
 export async function handleClaim(request: Request): Promise<Response> {
-  if (!allowClaim(request)) {
+  if (!(await allowClaim(request))) {
     return json({ ok: false, error: 'Хэт олон хүсэлт илгээлээ. Түр хүлээгээд дахин оролдоно уу.' }, 429)
   }
 
