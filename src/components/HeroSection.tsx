@@ -1,8 +1,6 @@
 import { greetingConfig } from '../config/greetingConfig'
 import type { GreetingPersonalization } from '../lib/personalization'
 import { CountdownTimer } from './CountdownTimer'
-import { HeroLightOrb } from './HeroLightOrb'
-import { HeroSnowfall } from './HeroSnowfall'
 
 interface HeroSectionProps {
   personalization: GreetingPersonalization
@@ -32,8 +30,6 @@ export function HeroSection({ personalization, hasVoucher, onCelebrate }: HeroSe
         height={1080}
       />
       <div className="hero-fade" aria-hidden="true" />
-      <HeroSnowfall />
-      <HeroLightOrb />
       <div className="hero-layout">
         <div className="hero-inner">
           <h1 className="hero-title">
@@ -42,7 +38,6 @@ export function HeroSection({ personalization, hasVoucher, onCelebrate }: HeroSe
           </h1>
           <p className="hero-year">{hero.year}</p>
           <p className="hero-sub">{personalization.salutation}</p>
-          <p className="hero-sub">{hero.subtitle}</p>
           {personalization.note ? <p className="hero-sub">{personalization.note}</p> : null}
           <div className="hero-actions">
             <a

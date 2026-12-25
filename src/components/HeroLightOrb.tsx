@@ -9,6 +9,7 @@ const ORBIT_RY = 318
 const ORBIT_MS = 16000
 const HOLD_MS = 2500
 const RETURN_MS = 1100
+const EDGE_ZONE = 80
 
 interface Point {
   x: number
@@ -60,8 +61,9 @@ export function HeroLightOrb() {
   useEffect(() => {
     const orb = orbRef.current
     const wash = washRef.current
-    const hero = orb?.closest('.hero')
-    if (!orb || !wash || !(hero instanceof HTMLElement)) return
+    const page = orb?.closest('.page')
+    const hero = document.querySelector('.hero')
+    if (!orb || !wash || !(page instanceof HTMLElement) || !(hero instanceof HTMLElement)) return
 
     let frame = 0
     let mode: 'orbit' | 'drag' | 'hold' | 'return' = 'orbit'
@@ -69,16 +71,46 @@ export function HeroLightOrb() {
     let returnStarted = 0
     let returnFrom: Point = { x: 0, y: 0 }
     let current: Point = { x: 0, y: 0 }
+    let pointer = { x: 0, y: 0 }
     const started = performance.now()
 
-    const objectX = () => (window.matchMedia('(max-width: 859px)').matches ? 0.72 : 0.5)
+    const objectX = () => (window.matchMedia('(max-width: 859px)').matches ? 0.78 : 0.5)
+
+    const pagePoint = (clientX: number, clientY: number): Point => {
+      const box = page.getBoundingClientRect()
+      return {
+        x: clientX - box.left,
+        y: clientY - box.top,
+      }
+    }
+
+    const orbitInPage = (time: number): Point => {
+      const heroBox = hero.getBoundingClientRect()
+      const pageBox = page.getBoundingClientRect()
+      const local = orbitPoint(time, heroBox.width, heroBox.height, objectX())
+      const pad = 36
+      return {
+        x: heroBox.left - pageBox.left + Math.min(heroBox.width - pad, Math.max(pad, local.x)),
+        y: heroBox.top - pageBox.top + Math.min(heroBox.height - pad, Math.max(pad, local.y)),
+      }
+    }
+
+    const lightCards = (docX: number, docY: number) => {
+      page.style.setProperty('--sun-doc-x', `${docX}px`)
+      page.style.setProperty('--sun-doc-y', `${docY}px`)
+      const pageBox = page.getBoundingClientRect()
+      page.querySelectorAll<HTMLElement>('.letter-card, .voucher-stage, .voucher-reveal').forEach((card) => {
+        const rect = card.getBoundingClientRect()
+        card.style.setProperty('--sun-local-x', `${docX - (rect.left - pageBox.left)}px`)
+        card.style.setProperty('--sun-local-y', `${docY - (rect.top - pageBox.top)}px`)
+      })
+    }
 
     const place = (point: Point) => {
-      const box = hero.getBoundingClientRect()
-      const pad = 36
+      const pad = 28
       current = {
-        x: Math.min(box.width - pad, Math.max(pad, point.x)),
-        y: Math.min(box.height - pad, Math.max(pad, point.y)),
+        x: Math.min(page.clientWidth - pad, Math.max(pad, point.x)),
+        y: Math.min(page.scrollHeight - pad, Math.max(pad, point.y)),
       }
       const left = `${current.x}px`
       const top = `${current.y}px`
@@ -86,28 +118,31 @@ export function HeroLightOrb() {
       orb.style.top = top
       wash.style.left = left
       wash.style.top = top
+      lightCards(current.x, current.y)
     }
 
-    const heroPoint = (clientX: number, clientY: number): Point => {
-      const box = hero.getBoundingClientRect()
-      const pad = 28
-      return {
-        x: Math.min(box.width - pad, Math.max(pad, clientX - box.left)),
-        y: Math.min(box.height - pad, Math.max(pad, clientY - box.top)),
+    const autoScroll = () => {
+      if (mode !== 'drag') return
+      if (pointer.y < EDGE_ZONE) {
+        window.scrollBy(0, -Math.ceil((EDGE_ZONE - pointer.y) * 0.28))
+      } else if (pointer.y > window.innerHeight - EDGE_ZONE) {
+        window.scrollBy(0, Math.ceil((pointer.y - (window.innerHeight - EDGE_ZONE)) * 0.28))
       }
+      place(pagePoint(pointer.x, pointer.y))
     }
 
     const tick = (now: number) => {
-      const box = hero.getBoundingClientRect()
       const elapsed = reducedMotion ? 0 : now - started
-      if (mode === 'orbit') {
-        place(orbitPoint(elapsed, box.width, box.height, objectX()))
+      if (mode === 'drag') {
+        autoScroll()
+      } else if (mode === 'orbit') {
+        place(orbitInPage(elapsed))
       } else if (mode === 'hold' && now >= holdUntil) {
         mode = 'return'
         returnStarted = now
         returnFrom = current
       } else if (mode === 'return') {
-        const target = orbitPoint(elapsed, box.width, box.height, objectX())
+        const target = orbitInPage(elapsed)
         const t = Math.min(1, (now - returnStarted) / RETURN_MS)
         const eased = easeInOut(t)
         place({
@@ -115,6 +150,8 @@ export function HeroLightOrb() {
           y: returnFrom.y + (target.y - returnFrom.y) * eased,
         })
         if (t >= 1) mode = 'orbit'
+      } else if (mode === 'hold') {
+        lightCards(current.x, current.y)
       }
       frame = window.requestAnimationFrame(tick)
     }
@@ -122,14 +159,16 @@ export function HeroLightOrb() {
     const onPointerDown = (event: PointerEvent) => {
       event.preventDefault()
       mode = 'drag'
+      pointer = { x: event.clientX, y: event.clientY }
       orb.classList.add('is-dragging')
       orb.setPointerCapture(event.pointerId)
-      place(heroPoint(event.clientX, event.clientY))
+      place(pagePoint(event.clientX, event.clientY))
     }
 
     const onPointerMove = (event: PointerEvent) => {
       if (mode !== 'drag') return
-      place(heroPoint(event.clientX, event.clientY))
+      pointer = { x: event.clientX, y: event.clientY }
+      place(pagePoint(event.clientX, event.clientY))
     }
 
     const onPointerUp = (event: PointerEvent) => {
@@ -140,7 +179,7 @@ export function HeroLightOrb() {
       if (orb.hasPointerCapture(event.pointerId)) orb.releasePointerCapture(event.pointerId)
     }
 
-    place(orbitPoint(0, hero.clientWidth, hero.clientHeight, objectX()))
+    place(orbitInPage(0))
     frame = window.requestAnimationFrame(tick)
     orb.addEventListener('pointerdown', onPointerDown)
     orb.addEventListener('pointermove', onPointerMove)
@@ -157,9 +196,10 @@ export function HeroLightOrb() {
   }, [reducedMotion])
 
   return (
-    <div className="hero-orb-layer">
+    <div className="page-sun-layer">
+      <div className="page-sun-light" aria-hidden="true" />
       <div ref={washRef} className="hero-orb-wash" aria-hidden="true" />
-      <button ref={orbRef} className="hero-orb" type="button" aria-label="Гэрлийн бөмбөлгийг чирж хөдөлгөнө үү">
+      <button ref={orbRef} className="hero-orb" type="button" aria-label="Нарыг чирж хуудасны аль ч хэсэгт аваачна уу">
         <span className="hero-orb-halo" aria-hidden="true" />
         <span className="hero-orb-core" aria-hidden="true" />
       </button>

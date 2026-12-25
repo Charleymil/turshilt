@@ -4,7 +4,9 @@ import { ConfettiBurst } from '../components/ConfettiBurst'
 import { Footer } from '../components/Footer'
 import { GiftCertificate } from '../components/GiftCertificate'
 import { GreetingLetter } from '../components/GreetingLetter'
+import { HeroLightOrb } from '../components/HeroLightOrb'
 import { HeroSection } from '../components/HeroSection'
+import { HeroSnowfall } from '../components/HeroSnowfall'
 import { SiteHeader } from '../components/SiteHeader'
 import { greetingConfig, type VoucherTierId } from '../config/greetingConfig'
 import { readPersonalization } from '../lib/personalization'
@@ -64,10 +66,9 @@ export function GreetingPage() {
           </div>
         )}
       </main>
-      <div className="closing-banner" aria-hidden="true">
-        <img src="/images/isa-gala-winter.jpg" alt="" width={1280} height={720} />
-      </div>
       <Footer />
+      <HeroSnowfall />
+      <HeroLightOrb />
       <span className="sr-only">{greetingConfig.meta.description}</span>
     </div>
   )
