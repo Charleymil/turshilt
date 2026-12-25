@@ -58,7 +58,7 @@ export function HighlightsSection() {
   const { highlights, highlightsSection } = greetingConfig
 
   return (
-    <section className="band band-glacier" id="highlights">
+    <section className="band" id="highlights">
       <div className="section">
         <div className="section-heading">
           <p className="section-kicker">{highlightsSection.kicker}</p>

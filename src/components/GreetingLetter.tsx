@@ -10,62 +10,70 @@ export function GreetingLetter({ personalization }: GreetingLetterProps) {
   const { signature } = letter
 
   return (
-    <section className="band band-glacier" id="letter">
+    <section className="band" id="letter">
       <div className="section">
-        <div className="letter-layout">
-          <div className="section-heading">
-            <p className="section-kicker">{letter.kicker}</p>
-            <h2>{letter.title}</h2>
+        <div className="section-heading">
+          <p className="section-kicker">{letter.kicker}</p>
+          <h2>{letter.title}</h2>
+        </div>
+
+        <article className="letter-card">
+          <div className="letter-card-top">
+            <img src={brand.logoDark} alt={brand.logoAlt} width={180} height={76} />
+            <span className="letter-seal" aria-hidden="true">
+              2027
+            </span>
           </div>
 
-          <article className="letter-card">
-            <div className="letter-card-top">
-              <img src={brand.logoLight} alt={brand.logoAlt} width={180} height={76} />
-              <span className="letter-seal" aria-hidden="true">
-                2027
-              </span>
-            </div>
+          <p className="letter-salutation">{personalization.salutation},</p>
 
-            <p className="letter-salutation">{personalization.salutation},</p>
+          {letter.paragraphs.map((paragraph) => (
+            <p key={paragraph}>{paragraph}</p>
+          ))}
 
-            {letter.paragraphs.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
-            ))}
+          {personalization.note ? (
+            <blockquote className="letter-note">
+              <span>{letter.noteLabel}</span>
+              <p>{personalization.note}</p>
+            </blockquote>
+          ) : null}
 
-            {personalization.note ? (
-              <blockquote className="letter-note">
-                <span>{letter.noteLabel}</span>
-                <p>{personalization.note}</p>
-              </blockquote>
-            ) : null}
-
-            <footer className="letter-signature">
-              <p>{signature.closing}</p>
-              <div className="signature-block">
-                {signature.photoUrl ? (
+          <footer className="letter-signature">
+            <p>{signature.closing}</p>
+            <div className="signature-block">
+              {signature.photoUrl ? (
+                <img
+                  className="signature-photo"
+                  src={signature.photoUrl}
+                  alt={signature.photoAlt}
+                  width={84}
+                  height={84}
+                />
+              ) : (
+                <div className="signature-photo-slot" aria-hidden="true">
+                  ISA
+                </div>
+              )}
+              <div className="signature-copy">
+                {signature.signatureUrl ? (
                   <img
-                    className="signature-photo"
-                    src={signature.photoUrl}
-                    alt={signature.photoAlt}
-                    width={84}
-                    height={84}
+                    className="signature-mark"
+                    src={signature.signatureUrl}
+                    alt=""
+                    width={220}
+                    height={42}
                   />
                 ) : (
-                  <div className="signature-photo-slot" aria-hidden="true">
-                    ISA
-                  </div>
-                )}
-                <div className="signature-copy">
                   <span className="signature-line" aria-hidden="true" />
-                  {signature.directorName ? <strong>{signature.directorName}</strong> : null}
-                  <span>{signature.directorTitle}</span>
-                  <strong>{signature.teamName}</strong>
-                  <span>{signature.organizationName}</span>
-                </div>
+                )}
+                {signature.directorName ? <strong>{signature.directorName}</strong> : null}
+                <span>{signature.directorTitle}</span>
+                <strong>{signature.teamName}</strong>
+                <span>{signature.organizationName}</span>
               </div>
-            </footer>
-          </article>
-        </div>
+            </div>
+          </footer>
+        </article>
       </div>
     </section>
   )

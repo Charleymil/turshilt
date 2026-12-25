@@ -8,7 +8,7 @@ export function VideoGreetings() {
   const [active, setActive] = useState<GreetingCardConfig | null>(null)
 
   return (
-    <section className="band band-navy" id="greetings">
+    <section className="band" id="greetings">
       <div className="section">
         <div className="section-heading">
           <p className="section-kicker">{cardsSection.kicker}</p>

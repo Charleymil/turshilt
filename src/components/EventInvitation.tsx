@@ -5,7 +5,15 @@ export function EventInvitation() {
   if (!event.enabled) return null
 
   return (
-    <section className="band band-navy" id="invitation">
+    <section className="band event-invite" id="invitation">
+      <img
+        className="invite-photo"
+        src="/images/isa-gala-winter.jpg"
+        alt=""
+        width={1280}
+        height={720}
+      />
+      <div className="invite-fade" aria-hidden="true" />
       <div className="section">
         <div className="section-heading">
           <p className="section-kicker">{event.kicker}</p>

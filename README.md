@@ -17,7 +17,7 @@ npm run dev
 - Холбоос үүсгэгч: `/share`
 - Урилгын хэсэг: `event.enabled` утгыг `true`/`false` болгож, огноо, хөтөлбөр, байршлыг шинэчилнэ. Одоогийн огноо, хөтөлбөр нь жишээ утга тул хамтрагчдад илгээхээс өмнө баталгаажуулна уу
 - Видео: `cards[].videoUrl` талбарт YouTube эсвэл MP4 холбоос оруулна
-- Гарын үсэг: `letter.signature.directorName`, `photoUrl` талбарыг бөглөнө
+- Гарын үсэг: `letter.signature.directorName`, `photoUrl`, `signatureUrl` талбарыг бөглөнө
 
 ## Лого
 

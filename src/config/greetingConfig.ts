@@ -68,6 +68,7 @@ export interface SignatureConfig {
   directorTitle: string
   photoUrl: string
   photoAlt: string
+  signatureUrl: string
 }
 
 export interface LetterConfig {
@@ -123,6 +124,7 @@ export interface EventConfig {
 
 export interface ShareConfig {
   pageTitle: string
+  headerCta: string
   kicker: string
   title: string
   intro: string
@@ -155,6 +157,7 @@ export interface NavConfig {
   letter: string
   greetings: string
   highlights: string
+  about: string
   invitation: string
   contact: string
 }
@@ -202,7 +205,7 @@ export const greetingConfig: GreetingConfig = {
     title: 'ISA — 2027 оны шинэ жилийн мэндчилгээ',
     description:
       'ISA — Олон Улсын Стандартын Академиас хамтрагч байгууллага, түншүүддээ 2027 оны шинэ жилийн мэнд хүргэж байна. Дэлхийн стандартыг Монголд.',
-    themeColor: '#023667',
+    themeColor: '#030B16',
   },
 
   organization: {
@@ -230,6 +233,7 @@ export const greetingConfig: GreetingConfig = {
     letter: 'Мэндчилгээ',
     greetings: 'Баярын үг',
     highlights: 'Онцлох амжилт',
+    about: 'ОУСА',
     invitation: 'Урилга',
     contact: 'Холбоо барих',
   },
@@ -249,7 +253,7 @@ export const greetingConfig: GreetingConfig = {
     subtitle: 'Дэлхийн стандартыг Монголд',
     defaultSalutation: 'Эрхэм хүндэт Хамтрагч байгууллага, Түншүүд ээ',
     personalizedSalutation: 'Эрхэм хүндэт {org}-ийн хамт олондоо',
-    scrollCta: 'Мэндчилгээг унших',
+    scrollCta: 'Мэндчилгээ нээх',
     celebrateCta: 'Баярын мэндчилгээ',
     countdownLabel: 'Шинэ он гарахад',
     welcomeBanner: '2027 оны мэнд хүргэе',
@@ -285,6 +289,7 @@ export const greetingConfig: GreetingConfig = {
       directorTitle: 'Гүйцэтгэх захирал',
       photoUrl: '',
       photoAlt: 'ISA удирдлага',
+      signatureUrl: '',
     },
   },
 
@@ -446,6 +451,7 @@ export const greetingConfig: GreetingConfig = {
 
   share: {
     pageTitle: 'ISA — Хамтрагчийн холбоос үүсгэх',
+    headerCta: 'Хувийн линк',
     kicker: 'ISA багт зориулав',
     title: 'Хувийн мэндчилгээний холбоос',
     intro:
