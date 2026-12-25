@@ -1,11 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion'
 
-const IMAGE_WIDTH = 1920
-const IMAGE_HEIGHT = 1080
-const TREE = { x: 1288, y: 548 }
-const ORBIT_RX = 292
-const ORBIT_RY = 318
 const ORBIT_MS = 16000
 const HOLD_MS = 2500
 const RETURN_MS = 1100
@@ -16,38 +11,7 @@ interface Point {
   y: number
 }
 
-function coverPoint(
-  imageX: number,
-  imageY: number,
-  heroWidth: number,
-  heroHeight: number,
-  objectX: number,
-  objectY: number,
-): Point {
-  const scale = Math.max(heroWidth / IMAGE_WIDTH, heroHeight / IMAGE_HEIGHT)
-  const displayWidth = IMAGE_WIDTH * scale
-  const displayHeight = IMAGE_HEIGHT * scale
-  const offsetX = (heroWidth - displayWidth) * objectX
-  const offsetY = (heroHeight - displayHeight) * objectY
-  return {
-    x: offsetX + imageX * scale,
-    y: offsetY + imageY * scale,
-  }
-}
-
-const START_ANGLE = Math.atan2((220 - TREE.y) / ORBIT_RY, (1572 - TREE.x) / ORBIT_RX)
-
-function orbitPoint(time: number, heroWidth: number, heroHeight: number, objectX: number): Point {
-  const angle = START_ANGLE + (time / ORBIT_MS) * Math.PI * 2
-  return coverPoint(
-    TREE.x + Math.cos(angle) * ORBIT_RX,
-    TREE.y + Math.sin(angle) * ORBIT_RY,
-    heroWidth,
-    heroHeight,
-    objectX,
-    0.5,
-  )
-}
+const START_ANGLE = -Math.PI / 3.4
 
 function easeInOut(t: number): number {
   return t < 0.5 ? 2 * t * t : 1 - ((-2 * t + 2) ** 2) / 2
@@ -74,8 +38,6 @@ export function HeroLightOrb() {
     let pointer = { x: 0, y: 0 }
     const started = performance.now()
 
-    const objectX = () => (window.matchMedia('(max-width: 859px)').matches ? 0.78 : 0.5)
-
     const pagePoint = (clientX: number, clientY: number): Point => {
       const box = page.getBoundingClientRect()
       return {
@@ -85,13 +47,17 @@ export function HeroLightOrb() {
     }
 
     const orbitInPage = (time: number): Point => {
-      const heroBox = hero.getBoundingClientRect()
       const pageBox = page.getBoundingClientRect()
-      const local = orbitPoint(time, heroBox.width, heroBox.height, objectX())
-      const pad = 36
+      const tree = document.querySelector('.hero-tree')
+      const box = tree instanceof HTMLElement ? tree.getBoundingClientRect() : hero.getBoundingClientRect()
+      const cx = box.left - pageBox.left + box.width * (tree ? 0.5 : 0.74)
+      const cy = box.top - pageBox.top + box.height * (tree ? 0.46 : 0.38)
+      const rx = box.width * (tree ? 0.36 : 0.16)
+      const ry = box.height * (tree ? 0.32 : 0.22)
+      const angle = START_ANGLE + (time / ORBIT_MS) * Math.PI * 2
       return {
-        x: heroBox.left - pageBox.left + Math.min(heroBox.width - pad, Math.max(pad, local.x)),
-        y: heroBox.top - pageBox.top + Math.min(heroBox.height - pad, Math.max(pad, local.y)),
+        x: cx + Math.cos(angle) * rx,
+        y: cy + Math.sin(angle) * ry,
       }
     }
 

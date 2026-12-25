@@ -198,6 +198,8 @@ main,
   padding: 7.2rem 6vw 4.5rem;
   overflow: hidden;
   text-align: left;
+  background:
+    radial-gradient(68% 58% at 74% 36%, #061a35 0%, #041226 46%, #030d1c 100%);
 }
 
 .hero-photo,
@@ -318,8 +320,45 @@ main,
 .hero-layout {
   position: relative;
   z-index: 4;
-  width: min(1180px, 100%);
+  width: min(1240px, 100%);
+  display: grid;
+  grid-template-columns: minmax(0, 1.02fr) minmax(280px, 0.98fr);
+  align-items: center;
+  gap: 0.6rem;
   pointer-events: none;
+}
+
+.hero-tree-wrap {
+  display: grid;
+  gap: 0.55rem;
+  justify-items: center;
+  pointer-events: auto;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.hero-tree-wrap.is-ready {
+  opacity: 1;
+}
+
+.hero-tree {
+  width: 100%;
+  height: min(68vh, 620px);
+  touch-action: none;
+}
+
+.hero-tree canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.hero-tree-hint {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.62);
+  font-size: 0.74rem;
+  letter-spacing: 0.01em;
+  text-align: center;
 }
 
 .hero-inner {
@@ -1602,19 +1641,21 @@ main,
   }
 
   .hero {
-    padding: 8.4rem 1.1rem 3.2rem;
-    align-items: end;
+    padding: 7.4rem 1.1rem 2.2rem;
+    align-items: start;
   }
 
-  .hero-photo {
-    object-position: 78% center;
+  .hero-layout {
+    grid-template-columns: 1fr;
+    gap: 0.4rem;
+  }
+
+  .hero-tree {
+    height: min(52vh, 380px);
   }
 
   .hero-fade {
-    background:
-      linear-gradient(to bottom, transparent calc(100% - 260px), #030d1c 100%),
-      linear-gradient(180deg, rgba(3, 13, 28, 0.28) 0%, rgba(3, 13, 28, 0.08) 30%, rgba(3, 13, 28, 0.42) 68%, transparent 100%),
-      linear-gradient(90deg, rgba(3, 13, 28, 0.5) 0%, rgba(3, 13, 28, 0.18) 52%, transparent 78%);
+    background: linear-gradient(to bottom, transparent calc(100% - 260px), #030d1c 100%);
   }
 
   .hero-sub {

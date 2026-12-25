@@ -1,5 +1,6 @@
 import { greetingConfig } from '../config/greetingConfig'
 import type { GreetingPersonalization } from '../lib/personalization'
+import { ChristmasTree3D } from './ChristmasTree3D'
 import { CountdownTimer } from './CountdownTimer'
 
 interface HeroSectionProps {
@@ -22,13 +23,6 @@ export function HeroSection({ personalization, hasVoucher, onCelebrate }: HeroSe
 
   return (
     <section className="hero" id="top">
-      <img
-        className="hero-photo"
-        src="/images/isa-hero-final.jpg"
-        alt=""
-        width={1920}
-        height={1080}
-      />
       <div className="hero-fade" aria-hidden="true" />
       <div className="hero-layout">
         <div className="hero-inner">
@@ -64,6 +58,7 @@ export function HeroSection({ personalization, hasVoucher, onCelebrate }: HeroSe
             <CountdownTimer />
           </div>
         </div>
+        <ChristmasTree3D />
       </div>
     </section>
   )
