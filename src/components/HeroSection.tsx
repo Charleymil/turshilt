@@ -10,15 +10,19 @@ interface HeroSectionProps {
 }
 
 export function HeroSection({ personalization, hasVoucher, onCelebrate }: HeroSectionProps) {
-  const { hero, organization } = greetingConfig
+  const { hero } = greetingConfig
 
   const scrollTo = (selector: string) => {
     document.querySelector(selector)?.scrollIntoView({ behavior: 'smooth' })
   }
 
   const celebrate = () => {
-    onCelebrate()
-    scrollTo(hasVoucher ? '#voucher' : '#letter')
+    if (hasVoucher && document.querySelector('#voucher')) {
+      onCelebrate()
+      scrollTo('#voucher')
+      return
+    }
+    scrollTo('#letter')
   }
 
   return (
@@ -43,15 +47,9 @@ export function HeroSection({ personalization, hasVoucher, onCelebrate }: HeroSe
             >
               {hero.scrollCta}
             </a>
-            {hasVoucher ? (
-              <button className="hero-btn hero-btn-secondary" type="button" onClick={celebrate}>
-                {hero.celebrateCta}
-              </button>
-            ) : (
-              <a className="hero-btn hero-btn-secondary" href={organization.trainingsUrl} target="_blank" rel="noopener noreferrer">
-                {hero.celebrateCta}
-              </a>
-            )}
+            <button className="hero-btn hero-btn-secondary" type="button" onClick={celebrate}>
+              {hero.celebrateCta}
+            </button>
           </div>
           <div className="hero-countdown">
             <CountdownTimer />
