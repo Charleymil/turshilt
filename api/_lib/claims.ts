@@ -100,6 +100,12 @@ async function allowClaim(request: Request): Promise<boolean> {
     [key],
   )
   if (Number(rows[0]?.count ?? 0) >= 8) return false
+  const total = await sql<{ count: string }>(
+    `select count(*)::text as count
+     from voucher_claim_attempts
+     where attempted_at > now() - interval '10 minutes'`,
+  )
+  if (Number(total[0]?.count ?? 0) >= 40) return false
   await sql(`insert into voucher_claim_attempts (client_key) values ($1)`, [key])
   return true
 }

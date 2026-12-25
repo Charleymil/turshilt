@@ -9,8 +9,7 @@ export function json(data: unknown, status = 200): Response {
 
 export function staffAuthorized(request: Request): boolean {
   const expected = process.env.VOUCHER_STAFF_TOKEN?.trim() ?? ''
-  const published = (process.env.CURSOR_APP_ID?.trim() ?? '') !== ''
-  if (expected === '') return !published
+  if (expected === '') return false
 
   const header = request.headers.get('authorization') ?? ''
   const token = header.startsWith('Bearer ') ? header.slice(7).trim() : ''
