@@ -45,6 +45,8 @@ export function buildGreetingEmailPlain(input: GreetingEmailInput): string {
     '',
     `${cta}: ${input.greetingUrl}`,
     '',
+    email.directorName,
+    email.directorTitle,
     email.signatureName,
     `${email.signatureEmail} · ${email.signatureWebsite}`,
     email.signatureAddress,
@@ -55,6 +57,7 @@ export function buildGreetingEmailHtml(input: GreetingEmailInput): string {
   const { email, brand } = { email: greetingConfig.share.email, brand: greetingConfig.brand }
   const origin = greetingConfig.share.publicOrigin.replace(/\/$/, '')
   const logoUrl = `${origin}${brand.logoLight}`
+  const signatureUrl = `${origin}${email.signatureImageUrl}`
   const salutation = escapeHtml(
     email.salutation.replace('{org}', input.organizationName || email.defaultRecipient),
   )
@@ -97,6 +100,8 @@ export function buildGreetingEmailHtml(input: GreetingEmailInput): string {
             </tr>
             <tr>
               <td style="padding:18px 32px 28px;border-top:1px solid #e6eef5;font-family:Arial,Helvetica,sans-serif;color:#4d647a;font-size:13px;line-height:1.6;">
+                <img src="${escapeHtml(signatureUrl)}" alt="${escapeHtml(email.directorName)}" height="42" style="display:block;height:42px;width:auto;margin:8px 0 4px;border:0;" />
+                <strong style="color:#023667;">${escapeHtml(email.directorName)}</strong> — ${escapeHtml(email.directorTitle)}<br />
                 <strong style="color:#023667;">${escapeHtml(email.signatureName)}</strong><br />
                 <a href="mailto:${escapeHtml(email.signatureEmail)}" style="color:#005D93;text-decoration:none;">${escapeHtml(email.signatureEmail)}</a>
                 ·

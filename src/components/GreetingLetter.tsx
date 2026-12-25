@@ -43,7 +43,7 @@ export function GreetingLetter({ personalization }: GreetingLetterProps) {
 
           <footer className="letter-signature">
             <p>{signature.closing}</p>
-            <div className="signature-block">
+            <div className={signature.photoUrl ? 'signature-block' : 'signature-block signature-block-solo'}>
               {signature.photoUrl ? (
                 <img
                   className="signature-photo"
@@ -52,23 +52,17 @@ export function GreetingLetter({ personalization }: GreetingLetterProps) {
                   width={84}
                   height={84}
                 />
-              ) : (
-                <div className="signature-photo-slot" aria-hidden="true">
-                  ISA
-                </div>
-              )}
+              ) : null}
               <div className="signature-copy">
                 {signature.signatureUrl ? (
                   <img
                     className="signature-mark"
                     src={signature.signatureUrl}
-                    alt=""
-                    width={220}
-                    height={42}
+                    alt={signature.directorName || signature.photoAlt}
+                    width={240}
+                    height={64}
                   />
-                ) : (
-                  <span className="signature-line" aria-hidden="true" />
-                )}
+                ) : null}
                 {signature.directorName ? <strong>{signature.directorName}</strong> : null}
                 <span>{signature.directorTitle}</span>
                 <strong>{signature.teamName}</strong>

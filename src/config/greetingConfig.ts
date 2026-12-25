@@ -165,6 +165,9 @@ export interface ShareConfig {
     signatureEmail: string
     signatureWebsite: string
     signatureAddress: string
+    directorName: string
+    directorTitle: string
+    signatureImageUrl: string
   }
 }
 
@@ -354,11 +357,11 @@ export const greetingConfig: GreetingConfig = {
       teamName: 'ISA — Олон Улсын Стандартын Академийн хамт олон',
       organizationName: 'Олон Улсын Стандартын Академи',
       title: 'Хамтын ажиллагааны түнш',
-      directorName: '',
-      directorTitle: 'Гүйцэтгэх захирал',
+      directorName: 'Н. Уранчимэг',
+      directorTitle: 'Захирал · Олон Улсын Стандартын Академи',
       photoUrl: '',
-      photoAlt: 'ISA удирдлага',
-      signatureUrl: '',
+      photoAlt: 'Н. Уранчимэг — Захирал',
+      signatureUrl: '/images/director-signature-light.png',
     },
   },
 
@@ -616,6 +619,9 @@ export const greetingConfig: GreetingConfig = {
       signatureEmail: 'training@isa.edu.mn',
       signatureWebsite: 'https://www.isa.edu.mn',
       signatureAddress: 'Чингэлтэй дүүрэг, 6-р хороо, 14-р байр, 8 давхар, 802 тоот',
+      directorName: 'Н. Уранчимэг',
+      directorTitle: 'Захирал, Олон Улсын Стандартын Академи',
+      signatureImageUrl: '/images/director-signature-dark.png',
     },
   },
 
