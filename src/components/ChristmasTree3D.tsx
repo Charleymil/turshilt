@@ -10,7 +10,8 @@ const DEFAULT_PITCH = THREE.MathUtils.degToRad(50)
 const MIN_PITCH = THREE.MathUtils.degToRad(45)
 const MAX_PITCH = THREE.MathUtils.degToRad(50)
 const CAMERA_DISTANCE = 10.2
-const CAMERA_LOOK_Y = 1.18
+const CAMERA_LOOK_Y = 1.05
+const SCENE_SCALE = 0.76
 const SNOW_COUNT = 76
 const TUFT_COUNT = 42
 
@@ -399,8 +400,13 @@ export function ChristmasTree3D() {
     renderer.shadowMap.type = THREE.PCFSoftShadowMap
     mount.appendChild(renderer.domElement)
 
+    const stage = new THREE.Group()
+    stage.scale.setScalar(SCENE_SCALE)
+    stage.position.y = -1.9
+    scene.add(stage)
+
     const tree = new THREE.Group()
-    scene.add(tree)
+    stage.add(tree)
 
     const groundTexture = makeSnowGroundTexture()
     const ground = new THREE.Mesh(
@@ -416,7 +422,7 @@ export function ChristmasTree3D() {
     ground.rotation.x = -Math.PI / 2
     ground.position.y = 0.01
     ground.receiveShadow = true
-    scene.add(ground)
+    stage.add(ground)
 
     const hemi = new THREE.HemisphereLight(0xd7e6f4, 0x1a3348, 0.72)
     scene.add(hemi)
@@ -478,7 +484,7 @@ export function ChristmasTree3D() {
         addWhiteFairyLights(tree, box, glowTexture, fairy)
         addFoliageTufts(tree, box, tuftTexture)
         const snowfall = createTreeSnow(box, snowTexture)
-        if (snowfall.points) scene.add(snowfall.points)
+        if (snowfall.points) stage.add(snowfall.points)
         Object.assign(treeSnow, snowfall)
         setReady(true)
       },
