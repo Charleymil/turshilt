@@ -19,7 +19,6 @@ interface FairyLights {
   glows: THREE.Sprite[]
   phases: Float32Array
   speeds: Float32Array
-  star: THREE.Sprite | null
 }
 
 function makeWhiteGlowTexture(): THREE.CanvasTexture {
@@ -40,42 +39,10 @@ function makeWhiteGlowTexture(): THREE.CanvasTexture {
   return texture
 }
 
-function makeStarTexture(): THREE.CanvasTexture {
-  const canvas = document.createElement('canvas')
-  canvas.width = 128
-  canvas.height = 128
-  const context = canvas.getContext('2d')
-  if (context) {
-    context.translate(64, 64)
-    const glow = context.createRadialGradient(0, 0, 0, 0, 0, 28)
-    glow.addColorStop(0, 'rgba(255,255,255,1)')
-    glow.addColorStop(1, 'rgba(255,255,255,0)')
-    context.fillStyle = glow
-    context.beginPath()
-    context.arc(0, 0, 28, 0, Math.PI * 2)
-    context.fill()
-    context.strokeStyle = 'rgba(255,255,255,0.95)'
-    context.lineWidth = 3
-    context.lineCap = 'round'
-    for (const angle of [0, Math.PI / 2, Math.PI / 4, -Math.PI / 4]) {
-      context.beginPath()
-      context.moveTo(Math.cos(angle) * 8, Math.sin(angle) * 8)
-      context.lineTo(Math.cos(angle) * 58, Math.sin(angle) * 58)
-      context.moveTo(Math.cos(angle) * 8, Math.sin(angle) * 8)
-      context.lineTo(-Math.cos(angle) * 58, -Math.sin(angle) * 58)
-      context.stroke()
-    }
-  }
-  const texture = new THREE.CanvasTexture(canvas)
-  texture.colorSpace = THREE.SRGBColorSpace
-  return texture
-}
-
 function addWhiteFairyLights(
   tree: THREE.Group,
   box: THREE.Box3,
   glowTexture: THREE.CanvasTexture,
-  starTexture: THREE.CanvasTexture,
   fairy: FairyLights,
 ) {
   const height = Math.max(box.max.y - box.min.y, 0.001)
@@ -124,29 +91,6 @@ function addWhiteFairyLights(
   if (bulbs.instanceColor) bulbs.instanceColor.needsUpdate = true
   tree.add(bulbs)
   fairy.bulbs = bulbs
-
-  const star = new THREE.Sprite(
-    new THREE.SpriteMaterial({
-      map: starTexture,
-      color: '#FFFFFF',
-      blending: THREE.AdditiveBlending,
-      transparent: true,
-      depthWrite: false,
-      toneMapped: false,
-      opacity: 0.95,
-    }),
-  )
-  star.position.set(centerX, box.max.y + 0.02, centerZ)
-  star.scale.setScalar(0.62)
-  tree.add(star)
-  fairy.star = star
-
-  const tip = new THREE.Mesh(
-    new THREE.SphereGeometry(0.045, 12, 12),
-    new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }),
-  )
-  tip.position.copy(star.position)
-  tree.add(tip)
 }
 
 function makeSnowTexture(): THREE.CanvasTexture {
@@ -415,11 +359,6 @@ function twinkleFairyLights(fairy: FairyLights, time: number) {
     if (glow) glow.material.opacity = 0.45 + brightness * 0.5
   }
   if (bulbs.instanceColor) bulbs.instanceColor.needsUpdate = true
-  if (fairy.star) {
-    const sparkle = time === 0 ? 1 : 0.78 + 0.22 * (0.5 + 0.5 * Math.sin(time * 2.4))
-    fairy.star.material.opacity = sparkle
-    fairy.star.scale.setScalar(0.52 + sparkle * 0.16)
-  }
 }
 
 export function ChristmasTree3D() {
@@ -498,7 +437,6 @@ export function ChristmasTree3D() {
     const stopSun = subscribeSunPosition((sun) => placeSunLight(rim, sun))
 
     const glowTexture = makeWhiteGlowTexture()
-    const starTexture = makeStarTexture()
     const snowTexture = makeSnowTexture()
     const tuftTexture = makeTuftTexture()
     const treeSnow: TreeSnow = {
@@ -517,7 +455,6 @@ export function ChristmasTree3D() {
       glows: [] as THREE.Sprite[],
       phases: new Float32Array(LIGHT_COUNT),
       speeds: new Float32Array(LIGHT_COUNT),
-      star: null as THREE.Sprite | null,
     }
 
     const loader = new GLTFLoader()
@@ -538,7 +475,7 @@ export function ChristmasTree3D() {
         tree.updateMatrixWorld(true)
         const box = new THREE.Box3().setFromObject(model)
         ground.position.y = box.min.y + 0.01
-        addWhiteFairyLights(tree, box, glowTexture, starTexture, fairy)
+        addWhiteFairyLights(tree, box, glowTexture, fairy)
         addFoliageTufts(tree, box, tuftTexture)
         const snowfall = createTreeSnow(box, snowTexture)
         if (snowfall.points) scene.add(snowfall.points)
@@ -632,7 +569,6 @@ export function ChristmasTree3D() {
       mount.removeEventListener('pointerup', onPointerUp)
       mount.removeEventListener('pointercancel', onPointerUp)
       glowTexture.dispose()
-      starTexture.dispose()
       snowTexture.dispose()
       tuftTexture.dispose()
       groundTexture.dispose()
