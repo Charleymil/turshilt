@@ -5,10 +5,8 @@ import { Footer } from '../components/Footer'
 import { GiftCertificate } from '../components/GiftCertificate'
 import { GreetingLetter } from '../components/GreetingLetter'
 import { HeroSection } from '../components/HeroSection'
-import { HighlightsSection } from '../components/HighlightsSection'
 import { SiteHeader } from '../components/SiteHeader'
 import { SnowfallCanvas } from '../components/SnowfallCanvas'
-import { VideoGreetings } from '../components/VideoGreetings'
 import { greetingConfig } from '../config/greetingConfig'
 import { readPersonalization, readVoucherSelection } from '../lib/personalization'
 
@@ -29,8 +27,6 @@ export function GreetingPage() {
           onCelebrate={() => setBurstKey((value) => value + 1)}
         />
         <GreetingLetter personalization={personalization} />
-        <VideoGreetings />
-        <HighlightsSection />
         <GiftCertificate personalization={personalization} selection={voucher} />
       </main>
       <div className="closing-banner" aria-hidden="true">

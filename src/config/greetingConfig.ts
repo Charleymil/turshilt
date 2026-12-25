@@ -21,6 +21,7 @@ export interface OrganizationConfig {
   englishName: string
   tagline: string
   website: string
+  trainingsUrl: string
   email: string
   phone?: string
   address: string
@@ -161,6 +162,8 @@ export interface VoucherTierConfig {
   id: VoucherTierId
   amountLabel: string
   amountShort: string
+  backImage: string
+  backAlt: string
 }
 
 export interface VoucherConfig {
@@ -183,6 +186,9 @@ export interface VoucherConfig {
   qrSocialAlt: string
   revealLabel: string
   replayLabel: string
+  trainingsLabel: string
+  frontImage: string
+  frontAlt: string
   backTagline: string
   backDescription: string
   defaultTier: VoucherTierId
@@ -196,6 +202,7 @@ export interface NavConfig {
   about: string
   invitation: string
   voucher: string
+  trainings: string
   contact: string
 }
 
@@ -253,6 +260,7 @@ export const greetingConfig: GreetingConfig = {
     englishName: 'International Standards Academy',
     tagline: 'Дэлхийн стандартыг Монголд',
     website: 'https://www.isa.edu.mn/',
+    trainingsUrl: 'https://www.isa.edu.mn/#trainings',
     email: 'info@isa.edu.mn',
     address:
       'Монгол Улс, Улаанбаатар хот 15149, Чингэлтэй дүүрэг, 6-р хороо, Д.Сүхбаатарын гудамж 14 дүгээр байр, 8 давхар, 802 тоот',
@@ -274,6 +282,7 @@ export const greetingConfig: GreetingConfig = {
     about: 'ОУСА',
     invitation: 'Урилга',
     voucher: 'Эрхийн бичиг',
+    trainings: 'Сургалтууд',
     contact: 'Холбоо барих',
   },
 
@@ -509,14 +518,35 @@ export const greetingConfig: GreetingConfig = {
     qrSocialAlt: 'ISA Facebook хуудас руу орох QR код',
     revealLabel: 'Бэлгийн эрхийн бичиг нээх',
     replayLabel: 'Салют дахин асаах',
+    trainingsLabel: 'Сургалтуудын хөтөлбөр үзэх',
+    frontImage: '/vouchers/voucher-front.png',
+    frontAlt: 'ISA сургалтын эрхийн бичиг, нүүр тал',
     backTagline: 'МЭДЛЭГ БОЛ ӨӨРТӨӨ ӨГӨХ ХАМГИЙН ҮНЭ ЦЭНЭТЭЙ БЭЛЭГ',
     backDescription:
       'Олон улсын стандартын академитай хамтран мэдлэг, менежментийн ур чадвараа хөгжүүлж, ирээдүйн амжилтад хүрэх алхмаа өнөөдрөөс эхлүүлээрэй.',
     defaultTier: '100',
     tiers: [
-      { id: '100', amountLabel: '100,000₮', amountShort: '100,000₮' },
-      { id: '300', amountLabel: '300,000₮', amountShort: '300,000₮' },
-      { id: '400', amountLabel: '400,000₮', amountShort: '400,000₮' },
+      {
+        id: '100',
+        amountLabel: '100,000₮',
+        amountShort: '100,000₮',
+        backImage: '/vouchers/voucher-back-100.png',
+        backAlt: 'ISA 100,000₮ сургалтын эрхийн бичиг, ар тал',
+      },
+      {
+        id: '300',
+        amountLabel: '300,000₮',
+        amountShort: '300,000₮',
+        backImage: '/vouchers/voucher-back-300.png',
+        backAlt: 'ISA 300,000₮ сургалтын эрхийн бичиг, ар тал',
+      },
+      {
+        id: '400',
+        amountLabel: '400,000₮',
+        amountShort: '400,000₮',
+        backImage: '/vouchers/voucher-back-400.png',
+        backAlt: 'ISA 400,000₮ сургалтын эрхийн бичиг, ар тал',
+      },
     ],
   },
 

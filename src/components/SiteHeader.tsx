@@ -4,7 +4,7 @@ import { readVoucherSelection } from '../lib/personalization'
 import { BrandLogo } from './BrandLogo'
 
 export function SiteHeader() {
-  const { nav, share } = greetingConfig
+  const { nav, share, organization } = greetingConfig
   const [params] = useSearchParams()
   const voucher = readVoucherSelection(params.toString())
 
@@ -15,9 +15,10 @@ export function SiteHeader() {
       </a>
       <nav className="site-nav" aria-label="Цэс">
         <a href="#letter">{nav.letter}</a>
-        <a href="#highlights">{nav.about}</a>
-        <a href="#greetings">{nav.greetings}</a>
         {voucher.mode !== 'hidden' ? <a href="#voucher">{nav.voucher}</a> : null}
+        <a href={organization.trainingsUrl} target="_blank" rel="noopener noreferrer">
+          {nav.trainings}
+        </a>
         <a href="#contact">{nav.contact}</a>
       </nav>
       <Link className="btn btn-primary header-cta" to="/share">

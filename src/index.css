@@ -769,14 +769,38 @@ main,
   border-color: var(--white);
 }
 
+.voucher-recipient {
+  margin: 0 0 0.8rem;
+  text-align: center;
+  color: var(--ice);
+  font-weight: 700;
+}
+
 .voucher-stage {
   position: relative;
-  width: min(1040px, 100%);
+  width: min(896px, 100%);
   margin: 0 auto;
 }
 
 .voucher-stage.is-revealed {
   animation: voucher-in 0.55s ease;
+}
+
+.voucher-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1600 / 707;
+  object-fit: contain;
+  border-radius: 18px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.32);
+  background: #fff;
+}
+
+.voucher-trainings {
+  display: flex;
+  justify-content: center;
+  margin-top: 1.4rem;
 }
 
 .voucher-card {
