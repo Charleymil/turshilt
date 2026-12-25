@@ -6,6 +6,12 @@ import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion'
 
 const SUN_RADIUS = 0.48
 const ORBIT_CENTER = new THREE.Vector3(0, 1.85, 0)
+const LIGHT_COUNT = 176
+const DEFAULT_PITCH = THREE.MathUtils.degToRad(42)
+const MIN_PITCH = THREE.MathUtils.degToRad(36)
+const MAX_PITCH = THREE.MathUtils.degToRad(42)
+const CAMERA_DISTANCE = 9.1
+const CAMERA_LOOK_Y = 1.72
 
 const sunVertexShader = `
   varying vec3 vNormal;
@@ -94,6 +100,161 @@ const glowFragmentShader = `
   }
 `
 
+interface FairyLights {
+  bulbs: THREE.InstancedMesh | null
+  glows: THREE.Sprite[]
+  phases: Float32Array
+  speeds: Float32Array
+  star: THREE.Sprite | null
+}
+
+function makeWhiteGlowTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas')
+  canvas.width = 64
+  canvas.height = 64
+  const context = canvas.getContext('2d')
+  if (context) {
+    const gradient = context.createRadialGradient(32, 32, 0, 32, 32, 32)
+    gradient.addColorStop(0, 'rgba(255,255,255,1)')
+    gradient.addColorStop(0.22, 'rgba(240,247,255,0.82)')
+    gradient.addColorStop(1, 'rgba(255,255,255,0)')
+    context.fillStyle = gradient
+    context.fillRect(0, 0, 64, 64)
+  }
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.colorSpace = THREE.SRGBColorSpace
+  return texture
+}
+
+function makeStarTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas')
+  canvas.width = 128
+  canvas.height = 128
+  const context = canvas.getContext('2d')
+  if (context) {
+    context.translate(64, 64)
+    const glow = context.createRadialGradient(0, 0, 0, 0, 0, 28)
+    glow.addColorStop(0, 'rgba(255,255,255,1)')
+    glow.addColorStop(1, 'rgba(255,255,255,0)')
+    context.fillStyle = glow
+    context.beginPath()
+    context.arc(0, 0, 28, 0, Math.PI * 2)
+    context.fill()
+    context.strokeStyle = 'rgba(255,255,255,0.95)'
+    context.lineWidth = 3
+    context.lineCap = 'round'
+    for (const angle of [0, Math.PI / 2, Math.PI / 4, -Math.PI / 4]) {
+      context.beginPath()
+      context.moveTo(Math.cos(angle) * 8, Math.sin(angle) * 8)
+      context.lineTo(Math.cos(angle) * 58, Math.sin(angle) * 58)
+      context.moveTo(Math.cos(angle) * 8, Math.sin(angle) * 8)
+      context.lineTo(-Math.cos(angle) * 58, -Math.sin(angle) * 58)
+      context.stroke()
+    }
+  }
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.colorSpace = THREE.SRGBColorSpace
+  return texture
+}
+
+function addWhiteFairyLights(
+  tree: THREE.Group,
+  box: THREE.Box3,
+  glowTexture: THREE.CanvasTexture,
+  starTexture: THREE.CanvasTexture,
+  fairy: FairyLights,
+) {
+  const height = Math.max(box.max.y - box.min.y, 0.001)
+  const radius = Math.max(box.max.x - box.min.x, box.max.z - box.min.z) * 0.5
+  const centerX = (box.min.x + box.max.x) * 0.5
+  const centerZ = (box.min.z + box.max.z) * 0.5
+  const bulbs = new THREE.InstancedMesh(
+    new THREE.SphereGeometry(0.046, 12, 12),
+    new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }),
+    LIGHT_COUNT,
+  )
+  const dummy = new THREE.Object3D()
+  const white = new THREE.Color('#FFFFFF')
+
+  for (let index = 0; index < LIGHT_COUNT; index += 1) {
+    const t = index / (LIGHT_COUNT - 1)
+    const y = box.min.y + height * (0.22 + t * 0.68)
+    const ring = radius * (1 - t * 0.88) * 0.78
+    const angle = index * 2.399963 + (index % 3) * 0.18
+    dummy.position.set(centerX + Math.cos(angle) * ring, y, centerZ + Math.sin(angle) * ring)
+    dummy.scale.setScalar(0.86 + (index % 5) * 0.05)
+    dummy.updateMatrix()
+    bulbs.setMatrixAt(index, dummy.matrix)
+    bulbs.setColorAt(index, white)
+
+    const glow = new THREE.Sprite(
+      new THREE.SpriteMaterial({
+        map: glowTexture,
+        color: index % 2 === 0 ? '#FFFFFF' : '#F0F7FF',
+        blending: THREE.AdditiveBlending,
+        transparent: true,
+        depthWrite: false,
+        toneMapped: false,
+        opacity: 0.72,
+      }),
+    )
+    glow.position.copy(dummy.position)
+    glow.scale.setScalar(0.18)
+    tree.add(glow)
+    fairy.glows.push(glow)
+    fairy.phases[index] = index * 0.73
+    fairy.speeds[index] = 1.4 + (index % 7) * 0.18
+  }
+
+  bulbs.instanceMatrix.needsUpdate = true
+  if (bulbs.instanceColor) bulbs.instanceColor.needsUpdate = true
+  tree.add(bulbs)
+  fairy.bulbs = bulbs
+
+  const star = new THREE.Sprite(
+    new THREE.SpriteMaterial({
+      map: starTexture,
+      color: '#FFFFFF',
+      blending: THREE.AdditiveBlending,
+      transparent: true,
+      depthWrite: false,
+      toneMapped: false,
+      opacity: 0.95,
+    }),
+  )
+  star.position.set(centerX, box.max.y + 0.02, centerZ)
+  star.scale.setScalar(0.62)
+  tree.add(star)
+  fairy.star = star
+
+  const tip = new THREE.Mesh(
+    new THREE.SphereGeometry(0.045, 12, 12),
+    new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }),
+  )
+  tip.position.copy(star.position)
+  tree.add(tip)
+}
+
+function twinkleFairyLights(fairy: FairyLights, time: number) {
+  const bulbs = fairy.bulbs
+  if (!bulbs) return
+  const white = new THREE.Color('#FFFFFF')
+  const pearl = new THREE.Color('#F0F7FF')
+  for (let index = 0; index < LIGHT_COUNT; index += 1) {
+    const wave = 0.5 + 0.5 * Math.sin(time * fairy.speeds[index] + fairy.phases[index])
+    const brightness = time === 0 ? 1 : 0.9 + wave * 0.1
+    bulbs.setColorAt(index, (index % 2 === 0 ? white : pearl).clone().multiplyScalar(brightness))
+    const glow = fairy.glows[index]
+    if (glow) glow.material.opacity = 0.45 + brightness * 0.5
+  }
+  if (bulbs.instanceColor) bulbs.instanceColor.needsUpdate = true
+  if (fairy.star) {
+    const sparkle = time === 0 ? 1 : 0.78 + 0.22 * (0.5 + 0.5 * Math.sin(time * 2.4))
+    fairy.star.material.opacity = sparkle
+    fairy.star.scale.setScalar(0.52 + sparkle * 0.16)
+  }
+}
+
 export function ChristmasTree3D() {
   const mountRef = useRef<HTMLDivElement | null>(null)
   const reducedMotion = usePrefersReducedMotion()
@@ -111,9 +272,17 @@ export function ChristmasTree3D() {
     }
 
     const scene = new THREE.Scene()
-    const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 50)
-    camera.position.set(0.1, 2.05, 7.6)
-    camera.lookAt(0, 1.9, 0)
+    const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 50)
+    let cameraPitch = DEFAULT_PITCH
+    const applyCamera = () => {
+      camera.position.set(
+        1.35,
+        CAMERA_LOOK_Y + Math.sin(cameraPitch) * CAMERA_DISTANCE,
+        Math.cos(cameraPitch) * CAMERA_DISTANCE,
+      )
+      camera.lookAt(0, CAMERA_LOOK_Y, 0)
+    }
+    applyCamera()
 
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
     renderer.setClearColor(0x000000, 0)
@@ -208,6 +377,16 @@ export function ChristmasTree3D() {
       syncLights()
     }
 
+    const glowTexture = makeWhiteGlowTexture()
+    const starTexture = makeStarTexture()
+    const fairy = {
+      bulbs: null as THREE.InstancedMesh | null,
+      glows: [] as THREE.Sprite[],
+      phases: new Float32Array(LIGHT_COUNT),
+      speeds: new Float32Array(LIGHT_COUNT),
+      star: null as THREE.Sprite | null,
+    }
+
     const loader = new GLTFLoader()
     let disposed = false
     loader.load(
@@ -222,6 +401,8 @@ export function ChristmasTree3D() {
           }
         })
         tree.add(model)
+        tree.updateMatrixWorld(true)
+        addWhiteFairyLights(tree, new THREE.Box3().setFromObject(model), glowTexture, starTexture, fairy)
         setReady(true)
       },
       undefined,
@@ -237,6 +418,7 @@ export function ChristmasTree3D() {
     const drag = {
       mode: 'none' as 'none' | 'sun' | 'tree',
       lastX: 0,
+      lastY: 0,
       yaw: 0,
     }
 
@@ -254,6 +436,7 @@ export function ChristmasTree3D() {
 
     const onPointerDown = (event: PointerEvent) => {
       drag.lastX = event.clientX
+      drag.lastY = event.clientY
       drag.mode = hitSun(event) ? 'sun' : 'tree'
       mount.style.cursor = 'grabbing'
       mount.setPointerCapture(event.pointerId)
@@ -266,7 +449,14 @@ export function ChristmasTree3D() {
       }
       if (drag.mode === 'tree') {
         drag.yaw += (event.clientX - drag.lastX) * 0.008
+        cameraPitch = THREE.MathUtils.clamp(
+          cameraPitch + (event.clientY - drag.lastY) * 0.0032,
+          MIN_PITCH,
+          MAX_PITCH,
+        )
         drag.lastX = event.clientX
+        drag.lastY = event.clientY
+        applyCamera()
         return
       }
       setPointer(event)
@@ -311,6 +501,7 @@ export function ChristmasTree3D() {
         corona.rotation.y = t * 0.04
         glowShell.rotation.y = -t * 0.03
       }
+      twinkleFairyLights(fairy, reducedMotion ? 0 : t)
       if (!reducedMotion && drag.mode !== 'tree') {
         tree.rotation.y = t * 0.12 + drag.yaw
       } else {
@@ -329,6 +520,8 @@ export function ChristmasTree3D() {
       mount.removeEventListener('pointermove', onPointerMove)
       mount.removeEventListener('pointerup', onPointerUp)
       mount.removeEventListener('pointercancel', onPointerUp)
+      glowTexture.dispose()
+      starTexture.dispose()
       renderer.dispose()
       renderer.domElement.remove()
       scene.traverse((object) => {
