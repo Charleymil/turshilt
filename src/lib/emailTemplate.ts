@@ -29,11 +29,10 @@ export function buildGreetingEmailSubject(organizationName: string): string {
 
 export function buildGreetingEmailPlain(input: GreetingEmailInput): string {
   const { email } = greetingConfig.share
-  const salutation = email.salutation.replace(
-    '{org}',
-    input.organizationName || email.defaultRecipient,
-  )
-  const body = input.note || email.defaultBody
+  const salutation = input.organizationName
+    ? email.salutation.replace('{org}', input.organizationName)
+    : greetingConfig.hero.defaultSalutation
+  const body = input.note || greetingConfig.letter.paragraphs.join('\n\n')
   const voucherLine =
     input.voucher === 'none' ? '' : `\n\n${email.voucherMention}`
   const cta = input.voucher === 'none' ? email.ctaWithoutVoucher : email.ctaWithVoucher
@@ -45,6 +44,7 @@ export function buildGreetingEmailPlain(input: GreetingEmailInput): string {
     '',
     `${cta}: ${input.greetingUrl}`,
     '',
+    greetingConfig.letter.signature.closing,
     email.directorName,
     email.directorTitle,
     email.signatureName,
@@ -59,9 +59,18 @@ export function buildGreetingEmailHtml(input: GreetingEmailInput): string {
   const logoUrl = `${origin}${brand.logoLight}`
   const signatureUrl = `${origin}${email.signatureImageUrl}`
   const salutation = escapeHtml(
-    email.salutation.replace('{org}', input.organizationName || email.defaultRecipient),
+    input.organizationName
+      ? email.salutation.replace('{org}', input.organizationName)
+      : greetingConfig.hero.defaultSalutation,
   )
-  const body = input.note ? noteHtml(input.note) : escapeHtml(email.defaultBody)
+  const body = input.note
+    ? noteHtml(input.note)
+    : greetingConfig.letter.paragraphs
+        .map(
+          (paragraph) =>
+            `<p style="margin:0 0 18px;color:#16324d;font-size:15px;line-height:1.7;">${escapeHtml(paragraph)}</p>`,
+        )
+        .join('')
   const voucherBlock =
     input.voucher === 'none'
       ? ''
@@ -87,7 +96,7 @@ export function buildGreetingEmailHtml(input: GreetingEmailInput): string {
             <tr>
               <td style="padding:12px 32px 8px;font-family:Arial,Helvetica,sans-serif;">
                 <p style="margin:0 0 16px;color:#023667;font-size:18px;line-height:1.5;font-weight:700;">${salutation}</p>
-                <p style="margin:0 0 18px;color:#16324d;font-size:15px;line-height:1.7;">${body}</p>
+                ${input.note ? `<p style="margin:0 0 18px;color:#16324d;font-size:15px;line-height:1.7;">${body}</p>` : body}
                 ${voucherBlock}
                 <table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 24px;">
                   <tr>
@@ -100,8 +109,10 @@ export function buildGreetingEmailHtml(input: GreetingEmailInput): string {
             </tr>
             <tr>
               <td style="padding:18px 32px 28px;border-top:1px solid #e6eef5;font-family:Arial,Helvetica,sans-serif;color:#4d647a;font-size:13px;line-height:1.6;">
+                <p style="margin:0 0 8px;color:#16324d;">${escapeHtml(greetingConfig.letter.signature.closing)}</p>
                 <img src="${escapeHtml(signatureUrl)}" alt="${escapeHtml(email.directorName)}" height="42" style="display:block;height:42px;width:auto;margin:8px 0 4px;border:0;" />
-                <strong style="color:#023667;">${escapeHtml(email.directorName)}</strong> — ${escapeHtml(email.directorTitle)}<br />
+                <strong style="color:#023667;">${escapeHtml(email.directorName)}</strong><br />
+                ${escapeHtml(email.directorTitle)}<br />
                 <strong style="color:#023667;">${escapeHtml(email.signatureName)}</strong><br />
                 <a href="mailto:${escapeHtml(email.signatureEmail)}" style="color:#005D93;text-decoration:none;">${escapeHtml(email.signatureEmail)}</a>
                 ·
