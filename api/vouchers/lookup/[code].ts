@@ -5,5 +5,5 @@ export async function GET(
   context?: { params?: { code?: string } },
 ): Promise<Response> {
   const fromPath = new URL(request.url).pathname.split('/').filter(Boolean).at(-1) ?? ''
-  return handleLookup(context?.params?.code || fromPath)
+  return handleLookup(request, context?.params?.code || fromPath)
 }

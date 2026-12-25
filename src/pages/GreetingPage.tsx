@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { AmbientMusicPlayer } from '../components/AmbientMusicPlayer'
 import { ConfettiBurst } from '../components/ConfettiBurst'
 import { Footer } from '../components/Footer'
 import { GiftCertificate } from '../components/GiftCertificate'
@@ -69,6 +70,7 @@ export function GreetingPage() {
       <Footer />
       <HeroSnowfall />
       <HeroLightOrb />
+      <AmbientMusicPlayer />
       <span className="sr-only">{greetingConfig.meta.description}</span>
     </div>
   )

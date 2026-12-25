@@ -1,7 +1,8 @@
 import { randomBytes } from 'node:crypto'
 import { sql } from './db.ts'
 import { notifyTraining } from './email.ts'
-import { clientKey, json, staffAuthorized } from './http.ts'
+import { clientKey, json, presentedStaffToken, staffAuthorized } from './http.ts'
+import { allowRequest, clearRequests } from './limits.ts'
 
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 const CODE_PATTERN = /^ISA-2027-[A-Z0-9]{6}$/
@@ -103,25 +104,27 @@ function newCode(): string {
 
 const claimColumns = `code, organization, recipient_name, contact, amount, note, status, issued_at, claimed_at, redeemed, redeemed_at`
 
+const RATE_LIMIT_MESSAGE = 'Хэт олон хүсэлт илгээлээ. Түр хүлээгээд дахин оролдоно уу.'
+
 async function allowClaim(request: Request): Promise<boolean> {
+  return allowRequest('claim', clientKey(request), 8, 200)
+}
+
+async function requireStaff(request: Request): Promise<Response | null> {
   const key = clientKey(request)
-  await sql(`delete from voucher_claim_attempts where attempted_at < now() - interval '10 minutes'`)
-  const rows = await sql<{ count: string }>(
-    `select count(*)::text as count
-     from voucher_claim_attempts
-     where client_key = $1
-       and attempted_at > now() - interval '10 minutes'`,
-    [key],
-  )
-  if (Number(rows[0]?.count ?? 0) >= 8) return false
-  const total = await sql<{ count: string }>(
-    `select count(*)::text as count
-     from voucher_claim_attempts
-     where attempted_at > now() - interval '10 minutes'`,
-  )
-  if (Number(total[0]?.count ?? 0) >= 40) return false
-  await sql(`insert into voucher_claim_attempts (client_key) values ($1)`, [key])
-  return true
+  if (!(await allowRequest('staff-check', key, 30, 300))) {
+    return json({ ok: false, error: RATE_LIMIT_MESSAGE }, 429)
+  }
+  if (staffAuthorized(request)) {
+    await clearRequests('staff-fail', key)
+    return null
+  }
+  if (presentedStaffToken(request)) {
+    if (!(await allowRequest('staff-fail', key, 5, 40))) {
+      return json({ ok: false, error: RATE_LIMIT_MESSAGE }, 429)
+    }
+  }
+  return json({ ok: false, error: 'unauthorized' }, 401)
 }
 
 async function readJson(request: Request): Promise<Record<string, unknown> | null> {
@@ -137,9 +140,8 @@ async function readJson(request: Request): Promise<Record<string, unknown> | nul
 }
 
 export async function handleIssue(request: Request): Promise<Response> {
-  if (!staffAuthorized(request)) {
-    return json({ ok: false, error: 'unauthorized' }, 401)
-  }
+  const denied = await requireStaff(request)
+  if (denied) return denied
 
   const body = await readJson(request)
   if (!body) return json({ ok: false, error: 'Хүсэлт буруу байна.' }, 400)
@@ -172,7 +174,11 @@ export async function handleIssue(request: Request): Promise<Response> {
   return json({ ok: false, error: 'Шинэ код үүсгэж чадсангүй.' }, 500)
 }
 
-export async function handleLookup(codeParam: string): Promise<Response> {
+export async function handleLookup(request: Request, codeParam: string): Promise<Response> {
+  if (!(await allowRequest('lookup', clientKey(request), 30, 400))) {
+    return json({ ok: false, error: RATE_LIMIT_MESSAGE }, 429)
+  }
+
   const code = clean(codeParam, 20).toUpperCase()
   if (!CODE_PATTERN.test(code)) return json({ ok: false, error: 'not_found' }, 404)
 
@@ -195,7 +201,7 @@ export async function handleLookup(codeParam: string): Promise<Response> {
 
 export async function handleClaim(request: Request): Promise<Response> {
   if (!(await allowClaim(request))) {
-    return json({ ok: false, error: 'Хэт олон хүсэлт илгээлээ. Түр хүлээгээд дахин оролдоно уу.' }, 429)
+    return json({ ok: false, error: RATE_LIMIT_MESSAGE }, 429)
   }
 
   const body = await readJson(request)
@@ -252,9 +258,8 @@ export async function handleClaim(request: Request): Promise<Response> {
 }
 
 export async function handleListClaims(request: Request): Promise<Response> {
-  if (!staffAuthorized(request)) {
-    return json({ ok: false, error: 'unauthorized' }, 401)
-  }
+  const denied = await requireStaff(request)
+  if (denied) return denied
   const rows = await sql<ClaimRow>(
     `select ${claimColumns}
      from voucher_claims
@@ -264,9 +269,8 @@ export async function handleListClaims(request: Request): Promise<Response> {
 }
 
 export async function handleRedeem(request: Request, codeParam: string): Promise<Response> {
-  if (!staffAuthorized(request)) {
-    return json({ ok: false, error: 'unauthorized' }, 401)
-  }
+  const denied = await requireStaff(request)
+  if (denied) return denied
   const code = clean(codeParam, 20).toUpperCase()
   if (!CODE_PATTERN.test(code)) return json({ ok: false, error: 'Код буруу байна.' }, 400)
 
@@ -297,7 +301,7 @@ export async function routeApi(request: Request): Promise<Response | null> {
   if (path === '/api/vouchers/claims' && request.method === 'GET') return handleListClaims(request)
   const lookup = path.match(/^\/api\/vouchers\/lookup\/([^/]+)$/)
   if (lookup && request.method === 'GET') {
-    return handleLookup(decodeURIComponent(lookup[1]))
+    return handleLookup(request, decodeURIComponent(lookup[1]))
   }
   const redeem = path.match(/^\/api\/vouchers\/claims\/([^/]+)$/)
   if (redeem && request.method === 'PATCH') {

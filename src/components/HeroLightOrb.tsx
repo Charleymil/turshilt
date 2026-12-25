@@ -36,7 +36,13 @@ export function HeroLightOrb() {
     let returnFrom: Point = { x: 0, y: 0 }
     let current: Point = { x: 0, y: 0 }
     let pointer = { x: 0, y: 0 }
+    let lastDrag = { x: 0, y: 0, time: 0 }
+    let breezeIdle = 0
     const started = performance.now()
+
+    const emitBreeze = (speed: number) => {
+      window.dispatchEvent(new CustomEvent('isa-sun-breeze', { detail: { speed } }))
+    }
 
     const pagePoint = (clientX: number, clientY: number): Point => {
       const box = page.getBoundingClientRect()
@@ -126,6 +132,7 @@ export function HeroLightOrb() {
       event.preventDefault()
       mode = 'drag'
       pointer = { x: event.clientX, y: event.clientY }
+      lastDrag = { x: event.clientX, y: event.clientY, time: performance.now() }
       orb.classList.add('is-dragging')
       orb.setPointerCapture(event.pointerId)
       place(pagePoint(event.clientX, event.clientY))
@@ -133,12 +140,21 @@ export function HeroLightOrb() {
 
     const onPointerMove = (event: PointerEvent) => {
       if (mode !== 'drag') return
+      const now = performance.now()
+      const elapsed = Math.max(16, now - lastDrag.time)
+      const speed = (Math.hypot(event.clientX - lastDrag.x, event.clientY - lastDrag.y) / elapsed) * 1000
+      lastDrag = { x: event.clientX, y: event.clientY, time: now }
+      emitBreeze(speed)
+      window.clearTimeout(breezeIdle)
+      breezeIdle = window.setTimeout(() => emitBreeze(0), 90)
       pointer = { x: event.clientX, y: event.clientY }
       place(pagePoint(event.clientX, event.clientY))
     }
 
     const onPointerUp = (event: PointerEvent) => {
       if (mode !== 'drag') return
+      window.clearTimeout(breezeIdle)
+      emitBreeze(0)
       mode = 'hold'
       holdUntil = performance.now() + HOLD_MS
       orb.classList.remove('is-dragging')
@@ -154,6 +170,8 @@ export function HeroLightOrb() {
 
     return () => {
       window.cancelAnimationFrame(frame)
+      window.clearTimeout(breezeIdle)
+      emitBreeze(0)
       orb.removeEventListener('pointerdown', onPointerDown)
       orb.removeEventListener('pointermove', onPointerMove)
       orb.removeEventListener('pointerup', onPointerUp)

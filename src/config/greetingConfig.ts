@@ -305,6 +305,7 @@ export interface GreetingConfig {
   voucher: VoucherConfig
   share: ShareConfig
   footer: FooterConfig
+  musicUrl: string
 }
 
 export const greetingConfig: GreetingConfig = {
@@ -314,6 +315,9 @@ export const greetingConfig: GreetingConfig = {
       'ISA — Олон Улсын Стандартын Академиас хамтрагч байгууллага, түншүүддээ 2027 оны шинэ жилийн мэнд хүргэж байна.',
     themeColor: '#030B16',
   },
+
+  musicUrl: '',
+
 
   organization: {
     shortName: 'ISA',

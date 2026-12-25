@@ -1892,7 +1892,69 @@ main,
   color: var(--muted);
 }
 
+.ambient-toggle {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 42px;
+  padding: 0.45rem 0.9rem 0.45rem 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  background: rgba(6, 18, 36, 0.62);
+  color: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+  cursor: pointer;
+}
+
+.ambient-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  width: 14px;
+  height: 14px;
+}
+
+.ambient-eq span {
+  display: block;
+  width: 3px;
+  height: 6px;
+  border-radius: 99px;
+  background: rgba(232, 244, 251, 0.72);
+}
+
+.ambient-toggle.is-playing .ambient-eq span {
+  animation: ambient-eq 0.9s ease-in-out infinite;
+}
+
+.ambient-toggle.is-playing .ambient-eq span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.ambient-toggle.is-playing .ambient-eq span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes ambient-eq {
+  0%,
+  100% {
+    height: 5px;
+  }
+  50% {
+    height: 14px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .ambient-toggle.is-playing .ambient-eq span {
+    animation: none;
+    height: 10px;
+  }
+
   html {
     scroll-behavior: auto;
   }
@@ -1904,5 +1966,12 @@ main,
   .hero-orb-wash,
   .hero-orb-halo {
     transition: none;
+  }
+}
+
+@media (max-width: 859px) {
+  .ambient-toggle {
+    right: 0.85rem;
+    bottom: 0.85rem;
   }
 }
