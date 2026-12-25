@@ -96,6 +96,71 @@ p {
   z-index: 7;
 }
 
+.site-sun-wash {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  background: radial-gradient(
+    circle at var(--sun-x, 82%) var(--sun-y, 20%),
+    rgba(255, 255, 255, 0.09),
+    rgba(232, 240, 248, 0.04) 18%,
+    transparent 42%
+  );
+}
+
+.site-sun {
+  position: fixed;
+  z-index: 40;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+}
+
+.site-sun:active {
+  cursor: grabbing;
+}
+
+.site-sun-halo,
+.site-sun-rays,
+.site-sun-core {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.site-sun-halo {
+  inset: 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.28), rgba(226, 234, 242, 0.08) 46%, transparent 72%);
+}
+
+.site-sun-rays {
+  width: 44px;
+  height: 44px;
+  overflow: visible;
+}
+
+.site-sun-rays line {
+  stroke: rgba(244, 248, 252, 0.68);
+  stroke-width: 1.15;
+  stroke-linecap: round;
+}
+
+.site-sun-core {
+  inset: 17px;
+  border-radius: 50%;
+  background: #f7f4ee;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.35);
+}
+
 .site-header,
 main,
 .site-footer,
