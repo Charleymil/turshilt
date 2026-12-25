@@ -1,12 +1,13 @@
 import { Link } from 'react-router-dom'
 import { greetingConfig } from '../config/greetingConfig'
+import { BrandLogo } from './BrandLogo'
 
 export function Footer() {
-  const { brand, footer, organization } = greetingConfig
+  const { footer, organization } = greetingConfig
 
   return (
     <footer className="site-footer" id="contact">
-      <img src={brand.logoDark} alt={brand.logoAlt} width={168} height={71} />
+      <BrandLogo width={168} height={71} />
       <p className="footer-blessing">{footer.blessing}</p>
       <p className="footer-tagline">{organization.tagline}</p>
       <address>

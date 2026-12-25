@@ -2,15 +2,16 @@ import { Link } from 'react-router-dom'
 import { ShareLinkGenerator } from '../components/ShareLinkGenerator'
 import { SnowfallCanvas } from '../components/SnowfallCanvas'
 import { greetingConfig } from '../config/greetingConfig'
+import { BrandLogo } from '../components/BrandLogo'
 
 export function SharePage() {
-  const { brand, share } = greetingConfig
+  const { share } = greetingConfig
 
   return (
     <div className="page share-page">
       <SnowfallCanvas />
       <header className="share-header">
-        <img src={brand.logoDark} alt={brand.logoAlt} width={168} height={71} />
+        <BrandLogo width={168} height={71} />
         <p className="section-kicker">{share.kicker}</p>
         <h1>{share.title}</h1>
         <p>{share.intro}</p>

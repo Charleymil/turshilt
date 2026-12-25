@@ -133,6 +133,8 @@ export interface ShareConfig {
   noteLabel: string
   notePlaceholder: string
   bulkLabel: string
+  voucherLabel: string
+  voucherNone: string
   bulkPlaceholder: string
   bulkHint: string
   generateLabel: string
@@ -153,12 +155,42 @@ export interface FooterConfig {
   emailLabel: string
 }
 
+export type VoucherTierId = '100' | '300' | '400'
+
+export interface VoucherTierConfig {
+  id: VoucherTierId
+  amountLabel: string
+  amountShort: string
+}
+
+export interface VoucherConfig {
+  kicker: string
+  title: string
+  intro: string
+  switcherLabel: string
+  frontLabel: string
+  backLabel: string
+  frontTitle: string
+  kindLabel: string
+  discountWord: string
+  validity: string
+  recipientLabel: string
+  stubAddress: string
+  qrUrl: string
+  qrAlt: string
+  backTagline: string
+  backDescription: string
+  defaultTier: VoucherTierId
+  tiers: VoucherTierConfig[]
+}
+
 export interface NavConfig {
   letter: string
   greetings: string
   highlights: string
   about: string
   invitation: string
+  voucher: string
   contact: string
 }
 
@@ -196,6 +228,7 @@ export interface GreetingConfig {
   }
   highlights: HighlightConfig[]
   event: EventConfig
+  voucher: VoucherConfig
   share: ShareConfig
   footer: FooterConfig
 }
@@ -235,6 +268,7 @@ export const greetingConfig: GreetingConfig = {
     highlights: 'Онцлох амжилт',
     about: 'ОУСА',
     invitation: 'Урилга',
+    voucher: 'Эрхийн бичиг',
     contact: 'Холбоо барих',
   },
 
@@ -449,6 +483,33 @@ export const greetingConfig: GreetingConfig = {
     ],
   },
 
+  voucher: {
+    kicker: 'Баярын бэлэг',
+    title: 'Сургалтын эрхийн бичиг',
+    intro:
+      'ISA — Олон Улсын Стандартын Академийн сургалтын эрхийн бичгийг хамтрагч байгууллагадаа зориулан нээж үзнэ үү.',
+    switcherLabel: 'Эрхийн бичгийн дүн',
+    frontLabel: 'Нүүр тал',
+    backLabel: 'Ар тал',
+    frontTitle: 'ЭРХИЙН БИЧИГ',
+    kindLabel: 'Сургалтын эрхийн бичиг',
+    discountWord: 'Хөнгөлөлт',
+    validity: '2027 оны 12-р сарын 25-ныг хүртэл хүчинтэй',
+    recipientLabel: 'Хүлээн авагч',
+    stubAddress: 'Чингэлтэй дүүрэг, 6-р хороо, 14-р байр, 8 давхар, 802 тоот',
+    qrUrl: 'https://www.isa.edu.mn/',
+    qrAlt: 'ISA вебсайт руу орох QR код',
+    backTagline: 'МЭДЛЭГ БОЛ ӨӨРТӨӨ ӨГӨХ ХАМГИЙН ҮНЭ ЦЭНЭТЭЙ БЭЛЭГ',
+    backDescription:
+      'Олон улсын стандартын академитай хамтран мэдлэг, менежментийн ур чадвараа хөгжүүлж, ирээдүйн амжилтад хүрэх алхмаа өнөөдрөөс эхлүүлээрэй.',
+    defaultTier: '100',
+    tiers: [
+      { id: '100', amountLabel: '100,000₮', amountShort: '100,000₮' },
+      { id: '300', amountLabel: '300,000₮', amountShort: '300,000₮' },
+      { id: '400', amountLabel: '400,000₮', amountShort: '400,000₮' },
+    ],
+  },
+
   share: {
     pageTitle: 'ISA — Хамтрагчийн холбоос үүсгэх',
     headerCta: 'Хувийн линк',
@@ -460,6 +521,8 @@ export const greetingConfig: GreetingConfig = {
     singlePlaceholder: 'Жишээ: Монгол Банк',
     noteLabel: 'Нэмэлт мэндчилгээ (заавал биш)',
     notePlaceholder: 'Тухайн байгууллагад зориулсан богино үг',
+    voucherLabel: 'Эрхийн бичиг',
+    voucherNone: 'Байхгүй',
     bulkLabel: 'Олон байгууллагын жагсаалт',
     bulkPlaceholder: 'Монгол Банк\nГоломт Банк\nЭрдэнэс Тавантолгой',
     bulkHint: 'Мөр бүрт нэг байгууллагын нэр бичнэ үү.',

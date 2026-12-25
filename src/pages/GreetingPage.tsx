@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { ConfettiBurst } from '../components/ConfettiBurst'
 import { Footer } from '../components/Footer'
+import { GiftCertificate } from '../components/GiftCertificate'
 import { GreetingLetter } from '../components/GreetingLetter'
 import { HeroSection } from '../components/HeroSection'
 import { HighlightsSection } from '../components/HighlightsSection'
@@ -9,11 +10,12 @@ import { SiteHeader } from '../components/SiteHeader'
 import { SnowfallCanvas } from '../components/SnowfallCanvas'
 import { VideoGreetings } from '../components/VideoGreetings'
 import { greetingConfig } from '../config/greetingConfig'
-import { readPersonalization } from '../lib/personalization'
+import { readPersonalization, readVoucherSelection } from '../lib/personalization'
 
 export function GreetingPage() {
   const [params] = useSearchParams()
   const personalization = useMemo(() => readPersonalization(params.toString()), [params])
+  const voucher = useMemo(() => readVoucherSelection(params.toString()), [params])
   const [burstKey, setBurstKey] = useState(0)
 
   return (
@@ -29,6 +31,7 @@ export function GreetingPage() {
         <GreetingLetter personalization={personalization} />
         <VideoGreetings />
         <HighlightsSection />
+        <GiftCertificate personalization={personalization} selection={voucher} />
       </main>
       <div className="closing-banner" aria-hidden="true">
         <img src="/images/isa-gala-winter.jpg" alt="" width={1280} height={720} />

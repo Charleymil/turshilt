@@ -1,18 +1,23 @@
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { greetingConfig } from '../config/greetingConfig'
+import { readVoucherSelection } from '../lib/personalization'
+import { BrandLogo } from './BrandLogo'
 
 export function SiteHeader() {
-  const { brand, nav, share } = greetingConfig
+  const { nav, share } = greetingConfig
+  const [params] = useSearchParams()
+  const voucher = readVoucherSelection(params.toString())
 
   return (
     <header className="site-header">
       <a className="site-brand" href="#top">
-        <img src={brand.logoDark} alt={brand.logoAlt} width={132} height={56} />
+        <BrandLogo width={132} height={56} />
       </a>
       <nav className="site-nav" aria-label="Цэс">
         <a href="#letter">{nav.letter}</a>
         <a href="#highlights">{nav.about}</a>
         <a href="#greetings">{nav.greetings}</a>
+        {voucher.mode !== 'hidden' ? <a href="#voucher">{nav.voucher}</a> : null}
         <a href="#contact">{nav.contact}</a>
       </nav>
       <Link className="btn btn-primary header-cta" to="/share">

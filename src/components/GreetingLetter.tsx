@@ -1,4 +1,5 @@
 import { greetingConfig } from '../config/greetingConfig'
+import { BrandLogo } from './BrandLogo'
 import type { GreetingPersonalization } from '../lib/personalization'
 
 interface GreetingLetterProps {
@@ -6,7 +7,7 @@ interface GreetingLetterProps {
 }
 
 export function GreetingLetter({ personalization }: GreetingLetterProps) {
-  const { letter, brand } = greetingConfig
+  const { letter } = greetingConfig
   const { signature } = letter
 
   return (
@@ -19,7 +20,7 @@ export function GreetingLetter({ personalization }: GreetingLetterProps) {
 
         <article className="letter-card">
           <div className="letter-card-top">
-            <img src={brand.logoDark} alt={brand.logoAlt} width={180} height={76} />
+            <BrandLogo width={180} height={76} />
             <span className="letter-seal" aria-hidden="true">
               2027
             </span>

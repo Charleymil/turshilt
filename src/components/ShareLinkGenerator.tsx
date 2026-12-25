@@ -5,6 +5,7 @@ import {
   buildGreetingUrl,
   parseOrganizationList,
 } from '../lib/personalization'
+import type { VoucherTierId } from '../config/greetingConfig'
 
 interface GeneratedLink {
   organizationName: string
@@ -24,6 +25,7 @@ export function ShareLinkGenerator() {
   const { share } = greetingConfig
   const [singleName, setSingleName] = useState('')
   const [note, setNote] = useState('')
+  const [voucher, setVoucher] = useState<VoucherTierId | 'none'>('none')
   const [bulk, setBulk] = useState('')
   const [links, setLinks] = useState<GeneratedLink[]>([])
   const [copiedKey, setCopiedKey] = useState('')
@@ -40,8 +42,8 @@ export function ShareLinkGenerator() {
     const unique = parseOrganizationList(names.join('\n'))
     const next = unique.map((organizationName) => ({
       organizationName,
-      path: buildGreetingPath(organizationName, note),
-      url: buildGreetingUrl(origin, organizationName, note),
+      path: buildGreetingPath(organizationName, note, voucher),
+      url: buildGreetingUrl(origin, organizationName, note, voucher),
     }))
     setLinks(next)
     setPreviewPath(next[0]?.path ?? '')
@@ -88,6 +90,21 @@ export function ShareLinkGenerator() {
             placeholder={share.notePlaceholder}
             rows={3}
           />
+        </label>
+
+        <label>
+          {share.voucherLabel}
+          <select
+            value={voucher}
+            onChange={(event) => setVoucher(event.target.value as VoucherTierId | 'none')}
+          >
+            <option value="none">{share.voucherNone}</option>
+            {greetingConfig.voucher.tiers.map((tier) => (
+              <option key={tier.id} value={tier.id}>
+                {tier.amountLabel}
+              </option>
+            ))}
+          </select>
         </label>
 
         <label>

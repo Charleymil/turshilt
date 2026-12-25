@@ -1,4 +1,8 @@
-import { formatPersonalizedSalutation, greetingConfig } from '../config/greetingConfig'
+import {
+  formatPersonalizedSalutation,
+  greetingConfig,
+  type VoucherTierId,
+} from '../config/greetingConfig'
 
 const ORG_MAX = 120
 const NOTE_MAX = 400
@@ -9,6 +13,11 @@ export interface GreetingPersonalization {
   salutation: string
   isPersonalized: boolean
 }
+
+export type VoucherSelection =
+  | { mode: 'preview' }
+  | { mode: 'locked'; tierId: VoucherTierId }
+  | { mode: 'hidden' }
 
 function stripControlChars(value: string): string {
   return Array.from(value)
@@ -40,18 +49,38 @@ export function readPersonalization(search: string): GreetingPersonalization {
   }
 }
 
-export function buildGreetingPath(organizationName: string, note = ''): string {
+export function readVoucherSelection(search: string): VoucherSelection {
+  const value = new URLSearchParams(search).get('voucher')
+  if (!value) return { mode: 'preview' }
+  if (value === 'none') return { mode: 'hidden' }
+  if (value === '100' || value === '300' || value === '400') {
+    return { mode: 'locked', tierId: value }
+  }
+  return { mode: 'preview' }
+}
+
+export function buildGreetingPath(
+  organizationName: string,
+  note = '',
+  voucher: VoucherTierId | 'none' | '' = '',
+): string {
   const params = new URLSearchParams()
   const org = sanitizeQueryValue(organizationName, ORG_MAX)
   const customNote = sanitizeQueryValue(note, NOTE_MAX)
   if (org) params.set('to', org)
   if (customNote) params.set('note', customNote)
+  if (voucher) params.set('voucher', voucher)
   const query = params.toString()
   return query ? `/?${query}` : '/'
 }
 
-export function buildGreetingUrl(origin: string, organizationName: string, note = ''): string {
-  return `${origin.replace(/\/$/, '')}${buildGreetingPath(organizationName, note)}`
+export function buildGreetingUrl(
+  origin: string,
+  organizationName: string,
+  note = '',
+  voucher: VoucherTierId | 'none' | '' = '',
+): string {
+  return `${origin.replace(/\/$/, '')}${buildGreetingPath(organizationName, note, voucher)}`
 }
 
 export function parseOrganizationList(raw: string): string[] {
