@@ -17,15 +17,14 @@ export function CountdownTimer() {
   }
 
   const units = [
-    { label: countdown.units.days, value: padCountdown(parts.days, parts.days > 99 ? 3 : 2) },
-    { label: countdown.units.hours, value: padCountdown(parts.hours) },
-    { label: countdown.units.minutes, value: padCountdown(parts.minutes) },
-    { label: countdown.units.seconds, value: padCountdown(parts.seconds) },
+    { label: countdown.units.days.toLowerCase(), value: padCountdown(parts.days, parts.days > 99 ? 3 : 2) },
+    { label: countdown.units.hours.toLowerCase(), value: padCountdown(parts.hours) },
+    { label: countdown.units.minutes.toLowerCase(), value: padCountdown(parts.minutes) },
+    { label: countdown.units.seconds.toLowerCase(), value: padCountdown(parts.seconds) },
   ]
 
   return (
     <div className="countdown" aria-live="polite">
-      <p className="countdown-label">{hero.countdownLabel}</p>
       <div className="countdown-grid">
         {units.map((unit) => (
           <div className="countdown-cell" key={unit.label}>

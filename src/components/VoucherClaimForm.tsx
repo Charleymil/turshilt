@@ -8,14 +8,15 @@ import {
 
 interface VoucherClaimFormProps {
   organizationName: string
-  amount: string
-  preassignedCode: string
+  voucherCode: string
 }
 
-export function VoucherClaimForm({ organizationName, amount, preassignedCode }: VoucherClaimFormProps) {
+export function VoucherClaimForm({ organizationName, voucherCode }: VoucherClaimFormProps) {
   const copy = greetingConfig.voucher.claim
-  const [claim, setClaim] = useState<VoucherClaim | null>(() => readStoredClaim())
-  const [organization, setOrganization] = useState(organizationName)
+  const [claim, setClaim] = useState<VoucherClaim | null>(() => {
+    const stored = readStoredClaim()
+    return stored?.code === voucherCode ? stored : null
+  })
   const [recipientName, setRecipientName] = useState('')
   const [contact, setContact] = useState('')
   const [note, setNote] = useState('')
@@ -40,12 +41,10 @@ export function VoucherClaimForm({ organizationName, amount, preassignedCode }: 
     setPending(true)
     try {
       const result = await submitVoucherClaim({
-        organization,
         recipientName,
         contact,
-        amount,
         note,
-        preassignedCode: preassignedCode || undefined,
+        code: voucherCode,
       })
       setClaim(result.claim)
     } catch (reason) {
@@ -71,17 +70,8 @@ export function VoucherClaimForm({ organizationName, amount, preassignedCode }: 
   return (
     <form className="voucher-claim" onSubmit={onSubmit}>
       <p className="voucher-claim-kicker">{copy.title}</p>
-      {preassignedCode ? <p className="voucher-claim-assigned">{preassignedCode}</p> : null}
-      <label>
-        {copy.organizationLabel}
-        <input
-          value={organization}
-          onChange={(event) => setOrganization(event.target.value)}
-          autoComplete="organization"
-          required
-          maxLength={120}
-        />
-      </label>
+      <p className="voucher-claim-assigned">{voucherCode}</p>
+      {organizationName ? <p className="voucher-recipient">{organizationName}</p> : null}
       <label>
         {copy.recipientLabel}
         <input

@@ -1,8 +1,15 @@
 import { useEffect, useMemo, useState } from 'react'
 import { greetingConfig } from '../config/greetingConfig'
-import type { VoucherClaim } from '../lib/voucherClaim'
+import {
+  normalizeStaffToken,
+  staffAuthHeaders,
+  staffTokenProblem,
+  STAFF_TOKEN_KEY,
+  STAFF_TOKEN_LATIN_HINT,
+  type VoucherClaim,
+} from '../lib/voucherClaim'
 
-const TOKEN_KEY = 'isa-voucher-staff-token'
+const TOKEN_KEY = STAFF_TOKEN_KEY
 
 function formatWhen(value: string): string {
   const date = new Date(value)
@@ -37,24 +44,38 @@ export function VoucherClaimsTable() {
   }, [claims, query])
 
   const loadClaims = async (staffToken: string) => {
+    const tokenValue = normalizeStaffToken(staffToken)
+    const tokenProblem = staffTokenProblem(tokenValue)
     setError('')
-    const response = await fetch('/api/vouchers/claims', {
-      headers: staffToken ? { authorization: `Bearer ${staffToken}` } : {},
-    })
-    const payload = (await response.json()) as { ok?: boolean; claims?: VoucherClaim[]; error?: string }
-    if (response.status === 401) {
+    if (tokenProblem) {
       setLoaded(false)
-      setError(copy.tokenNeeded)
+      setError(tokenProblem)
       return
     }
-    if (!response.ok || !payload.ok || !payload.claims) {
-      setError(payload.error || copy.loadError)
-      return
+    try {
+      const response = await fetch('/api/vouchers/claims', {
+        headers: staffAuthHeaders(tokenValue),
+      })
+      const payload = (await response.json()) as { ok?: boolean; claims?: VoucherClaim[]; error?: string }
+      if (response.status === 401) {
+        setLoaded(false)
+        setError(copy.tokenNeeded)
+        return
+      }
+      if (!response.ok || !payload.ok || !payload.claims) {
+        setError(payload.error || copy.loadError)
+        return
+      }
+      if (tokenValue) sessionStorage.setItem(TOKEN_KEY, tokenValue)
+      setToken(tokenValue)
+      setDraftToken(tokenValue)
+      setClaims(payload.claims)
+      setLoaded(true)
+    } catch (reason) {
+      const message = reason instanceof Error ? reason.message : ''
+      setLoaded(false)
+      setError(message.includes('ISO-8859-1') ? STAFF_TOKEN_LATIN_HINT : message || copy.loadError)
     }
-    if (staffToken) sessionStorage.setItem(TOKEN_KEY, staffToken)
-    setToken(staffToken)
-    setClaims(payload.claims)
-    setLoaded(true)
   }
 
   const toggleRedeemed = async (claim: VoucherClaim) => {
@@ -65,7 +86,7 @@ export function VoucherClaimsTable() {
         method: 'PATCH',
         headers: {
           'content-type': 'application/json',
-          ...(token ? { authorization: `Bearer ${token}` } : {}),
+          ...staffAuthHeaders(token),
         },
         body: JSON.stringify({ redeemed: !claim.redeemed }),
       })
@@ -75,6 +96,9 @@ export function VoucherClaimsTable() {
         return
       }
       setClaims((current) => current.map((item) => (item.code === payload.claim?.code ? payload.claim : item)))
+    } catch (reason) {
+      const message = reason instanceof Error ? reason.message : ''
+      setError(message.includes('ISO-8859-1') ? STAFF_TOKEN_LATIN_HINT : message || copy.loadError)
     } finally {
       setPendingCode('')
     }
@@ -105,8 +129,8 @@ export function VoucherClaimsTable() {
           claim.recipientName,
           claim.contact,
           claim.amountLabel,
-          formatWhen(claim.claimedAt),
-          claim.redeemed ? copy.used : copy.active,
+          claim.claimedAt ? formatWhen(claim.claimedAt) : '',
+          claim.status === 'issued' ? copy.issued : claim.redeemed ? copy.used : copy.active,
         ]
           .map(csvCell)
           .join(','),
@@ -138,7 +162,7 @@ export function VoucherClaimsTable() {
           className="share-claims-gate"
           onSubmit={(event) => {
             event.preventDefault()
-            void loadClaims(draftToken.trim())
+            void loadClaims(draftToken)
           }}
         >
           <label>
@@ -193,16 +217,20 @@ export function VoucherClaimsTable() {
                       <td>{claim.recipientName}</td>
                       <td>{claim.contact}</td>
                       <td>{claim.amountLabel}</td>
-                      <td>{formatWhen(claim.claimedAt)}</td>
+                      <td>{claim.claimedAt ? formatWhen(claim.claimedAt) : '—'}</td>
                       <td>
-                        <button
-                          className={claim.redeemed ? 'is-used' : ''}
-                          type="button"
-                          disabled={pendingCode === claim.code}
-                          onClick={() => toggleRedeemed(claim)}
-                        >
-                          {claim.redeemed ? copy.used : copy.active}
-                        </button>
+                        {claim.status === 'issued' ? (
+                          copy.issued
+                        ) : (
+                          <button
+                            className={claim.redeemed ? 'is-used' : ''}
+                            type="button"
+                            disabled={pendingCode === claim.code}
+                            onClick={() => toggleRedeemed(claim)}
+                          >
+                            {claim.redeemed ? copy.used : copy.active}
+                          </button>
+                        )}
                       </td>
                     </tr>
                   ))}

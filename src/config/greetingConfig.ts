@@ -158,13 +158,15 @@ export interface ShareConfig {
     refreshLabel: string
     tokenLabel: string
     tokenNeeded: string
+    tokenLatinHint: string
     openLabel: string
     searchPlaceholder: string
     exportLabel: string
     empty: string
     loadError: string
-    active: string
-    used: string
+      active: string
+      used: string
+      issued: string
     columns: {
       code: string
       organization: string
@@ -303,22 +305,26 @@ export interface GreetingConfig {
   voucher: VoucherConfig
   share: ShareConfig
   footer: FooterConfig
+  musicUrl: string
 }
 
 export const greetingConfig: GreetingConfig = {
   meta: {
     title: 'ISA — 2027 оны шинэ жилийн мэндчилгээ',
     description:
-      'ISA — Олон Улсын Стандартын Академиас хамтрагч байгууллага, түншүүддээ 2027 оны шинэ жилийн мэнд хүргэж байна. Дэлхийн стандартыг Монголд.',
+      'ISA — Олон Улсын Стандартын Академиас хамтрагч байгууллага, түншүүддээ 2027 оны шинэ жилийн мэнд хүргэж байна.',
     themeColor: '#030B16',
   },
+
+  musicUrl: '',
+
 
   organization: {
     shortName: 'ISA',
     legalName: 'Олон Улсын Стандартын Академи',
     abbreviation: 'ОУСА',
     englishName: 'International Standards Academy',
-    tagline: 'Дэлхийн стандартыг Монголд',
+    tagline: '',
     website: 'https://www.isa.edu.mn/',
     trainingsUrl: 'https://www.isa.edu.mn/#trainings',
     email: 'info@isa.edu.mn',
@@ -356,9 +362,9 @@ export const greetingConfig: GreetingConfig = {
 
   hero: {
     kicker: 'HAPPY NEW YEAR · 2027',
-    title: 'ШИНЭ ОНЫ МЭНД ХҮРГЭЕ',
+    title: 'Шинэ оны мэнд хүргэе!',
     year: '2027',
-    subtitle: 'Дэлхийн стандартыг Монголд',
+    subtitle: '',
     defaultSalutation: 'Эрхэм хүндэт хамтрагч байгууллага, түншүүд ээ,',
     personalizedSalutation: 'Эрхэм хүндэт {org} хамт олондоо,',
     scrollCta: 'Мэндчилгээ нээх',
@@ -366,7 +372,7 @@ export const greetingConfig: GreetingConfig = {
     countdownLabel: 'Шинэ он гарахад',
     welcomeBanner: '2027 оны мэнд хүргэе',
     welcomeLead: 'Шинэ оныг хамтдаа угтаж, олон улсын стандартын амжилтаа үргэлжлүүлье.',
-    treeHint: 'Нарыг чирж гэрлээ тохируулна уу · Модыг эргүүлж харна уу',
+    treeHint: 'Нарыг хаанаас ч чирж гэрлээ тохируулна уу · Модыг эргүүлж харна уу',
   },
 
   countdown: {
@@ -473,7 +479,7 @@ export const greetingConfig: GreetingConfig = {
         '2027 онд ISA нь хамтрагч байгууллагуудтайгаа хамт дараах зорилтыг эрхэмлэнэ.',
         'Нэгдүгээрт, ISO 9001, ISO 14001, ISO 45001, ISO/IEC 27001, ISO 21001 зэрэг менежментийн тогтолцооны сургалтыг илүү хүртээмжтэй, практикт ойр хэлбэрээр хүргэнэ.',
         'Хоёрдугаарт, байгууллагын өсөлтийн хөтөлбөрөөр стандарт нэвтрүүлэлт, захиалгат сургалт, дотоод аудит, аудитор бэлтгэлийг нэг мөр уялдуулна.',
-        'Гуравдугаарт, ISO 9001 AFNOR APAC гэрчилгээ, Exemplar Global итгэмжлэл, ISO Club-ийн хамтын ажиллагаанд тулгуурлан “Дэлхийн стандартыг Монголд” уриагаа шинэ түвшинд хүргэнэ.',
+        'Гуравдугаарт, ISO 9001 AFNOR APAC гэрчилгээ, Exemplar Global итгэмжлэл, ISO Club-ийн хамтын ажиллагаанд тулгуурлан хамтын ажиллагаагаа шинэ түвшинд хүргэнэ.',
       ],
       videoUrl: '',
       posterUrl: '',
@@ -509,7 +515,7 @@ export const greetingConfig: GreetingConfig = {
       value: 10,
       suffix: '',
       label: 'Жил',
-      detail: 'Дэлхийн стандартыг Монголд',
+      detail: '2017 оноос ОУСА нэрээр',
     },
     {
       id: 'accreditation',
@@ -643,7 +649,7 @@ export const greetingConfig: GreetingConfig = {
     bulkLabel: 'Олон байгууллагын жагсаалт',
     bulkPlaceholder: 'Монгол Банк\nГоломт Банк\nЭрдэнэс Тавантолгой',
     bulkHint: 'Мөр бүрт нэг байгууллагын нэр бичнэ үү.',
-    generateLabel: 'Холбоос үүсгэх',
+    generateLabel: 'Эрхийн бичиг ба линк үүсгэх',
     copyLabel: 'Линк хуулах',
     copiedLabel: 'Хууллаа',
     copyAllLabel: 'Бүх холбоосыг хуулах',
@@ -662,6 +668,7 @@ export const greetingConfig: GreetingConfig = {
       refreshLabel: 'Шинэчлэх',
       tokenLabel: 'Ажилтны түлхүүр',
       tokenNeeded: 'Жагсаалтыг нээхийн тулд ажилтны түлхүүрийг оруулна уу.',
+      tokenLatinHint: 'Ажилтны түлхүүрт зөвхөн латин үсэг, тоо, тэмдэгт ашиглана уу.',
       openLabel: 'Жагсаалт нээх',
       searchPlaceholder: 'Код эсвэл байгууллагаар хайх',
       exportLabel: 'Excel (CSV) татах',
@@ -669,6 +676,7 @@ export const greetingConfig: GreetingConfig = {
       loadError: 'Жагсаалтыг уншиж чадсангүй.',
       active: 'Идэвхтэй',
       used: 'Ашигласан',
+      issued: 'Олгосон',
       columns: {
         code: 'Код',
         organization: 'Байгууллага',

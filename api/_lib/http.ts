@@ -23,6 +23,18 @@ export function staffAuthorized(request: Request): boolean {
 }
 
 export function clientKey(request: Request): string {
-  const forwarded = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
-  return forwarded || request.headers.get('x-real-ip') || 'local'
+  const realIp = request.headers.get('x-real-ip')?.trim()
+  if (realIp) return realIp.slice(0, 80)
+
+  const hops = (request.headers.get('x-forwarded-for') ?? '')
+    .split(',')
+    .map((part) => part.trim())
+    .filter(Boolean)
+  const nearest = hops.at(-1)
+  return (nearest || 'local').slice(0, 80)
+}
+
+export function presentedStaffToken(request: Request): string {
+  const header = request.headers.get('authorization') ?? ''
+  return header.startsWith('Bearer ') ? header.slice(7).trim() : ''
 }

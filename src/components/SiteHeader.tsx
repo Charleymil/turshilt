@@ -1,12 +1,12 @@
 import { useSearchParams } from 'react-router-dom'
 import { greetingConfig } from '../config/greetingConfig'
-import { readVoucherSelection } from '../lib/personalization'
+import { readVoucherCode } from '../lib/voucherClaim'
 import { BrandLogo } from './BrandLogo'
 
 export function SiteHeader() {
   const { nav, organization } = greetingConfig
   const [params] = useSearchParams()
-  const voucher = readVoucherSelection(params.toString())
+  const voucherCode = readVoucherCode(params.toString())
 
   return (
     <header className="site-header">
@@ -15,12 +15,13 @@ export function SiteHeader() {
       </a>
       <nav className="site-nav" aria-label="Цэс">
         <a href="#letter">{nav.letter}</a>
-        {voucher.mode !== 'hidden' ? <a href="#voucher">{nav.voucher}</a> : null}
+        {voucherCode ? <a href="#voucher">{nav.voucher}</a> : null}
         <a href={organization.trainingsUrl} target="_blank" rel="noopener noreferrer">
           {nav.trainings}
         </a>
-        <a href="#contact">{nav.contact}</a>
+        <a href="#footer">{nav.contact}</a>
       </nav>
+      <span className="site-header-spacer" aria-hidden="true" />
     </header>
   )
 }

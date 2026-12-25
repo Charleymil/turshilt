@@ -1,6 +1,5 @@
 import { greetingConfig } from '../config/greetingConfig'
 import { BrandLogo } from './BrandLogo'
-import { FestiveDivider } from './FestiveDivider'
 import type { GreetingPersonalization } from '../lib/personalization'
 
 interface GreetingLetterProps {
@@ -14,9 +13,7 @@ export function GreetingLetter({ personalization }: GreetingLetterProps) {
   return (
     <section className="band" id="letter">
       <div className="section">
-        <FestiveDivider />
         <div className="section-heading">
-          <p className="section-kicker">{letter.kicker}</p>
           <h2>{letter.title}</h2>
         </div>
 

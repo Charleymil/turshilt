@@ -84,8 +84,8 @@ export function buildGreetingPath(
   const customNote = sanitizeNote(note, NOTE_MAX)
   if (org) params.set('to', org)
   if (customNote) params.set('note', customNote)
-  if (voucher) params.set('voucher', voucher)
   if (code) params.set('code', code)
+  void voucher
   const query = params.toString()
   return query ? `/?${query}` : '/'
 }
