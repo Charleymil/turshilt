@@ -860,6 +860,33 @@ main,
   animation: voucher-in 0.55s ease;
 }
 
+.voucher-canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1600 / 1080;
+  touch-action: none;
+  cursor: grab;
+  outline: none;
+}
+
+.voucher-canvas:focus-visible {
+  box-shadow: 0 0 0 2px rgba(138, 225, 255, 0.7);
+  border-radius: 18px;
+}
+
+.voucher-canvas canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.voucher-hint {
+  margin: 0.15rem 0 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
 .voucher-art {
   display: block;
   width: 100%;

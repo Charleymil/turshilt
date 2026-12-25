@@ -3,6 +3,7 @@ import { greetingConfig, type VoucherTierId } from '../config/greetingConfig'
 import type { GreetingPersonalization, VoucherSelection } from '../lib/personalization'
 import { FestiveDivider } from './FestiveDivider'
 import { FireworksCanvas } from './FireworksCanvas'
+import { VoucherCard3D } from './VoucherCard3D'
 
 interface GiftCertificateProps {
   personalization: GreetingPersonalization
@@ -14,9 +15,9 @@ export function GiftCertificate({ personalization, selection }: GiftCertificateP
   const locked = selection.mode === 'locked'
   const [previewTier, setPreviewTier] = useState<VoucherTierId>(voucher.defaultTier)
   const tierId = locked ? selection.tierId : previewTier
-  const [side, setSide] = useState<'front' | 'back'>('front')
   const [revealed, setRevealed] = useState(false)
   const [burstKey, setBurstKey] = useState(0)
+  const [spinToken, setSpinToken] = useState(0)
 
   const tier = useMemo(
     () => voucher.tiers.find((item) => item.id === tierId) ?? voucher.tiers[0],
@@ -29,9 +30,6 @@ export function GiftCertificate({ personalization, selection }: GiftCertificateP
     setRevealed(true)
     setBurstKey((value) => value + 1)
   }
-
-  const imageSrc = side === 'front' ? voucher.frontImage : tier.backImage
-  const imageAlt = side === 'front' ? voucher.frontAlt : tier.backAlt
 
   return (
     <section className="band voucher-section" id="voucher">
@@ -73,29 +71,20 @@ export function GiftCertificate({ personalization, selection }: GiftCertificateP
             ) : null}
 
             <div className="voucher-stage is-revealed">
-              <img
-                className="voucher-art"
-                src={imageSrc}
-                alt={imageAlt}
-                width={1600}
-                height={707}
+              <VoucherCard3D
+                frontSrc={voucher.frontImage}
+                backSrc={tier.backImage}
+                frontAlt={voucher.frontAlt}
+                backAlt={tier.backAlt}
+                spinToken={spinToken}
               />
             </div>
 
+            <p className="voucher-hint">{voucher.rotateHint}</p>
+
             <div className="voucher-toolbar">
-              <button
-                className={side === 'front' ? 'is-active' : ''}
-                type="button"
-                onClick={() => setSide('front')}
-              >
-                {voucher.frontLabel}
-              </button>
-              <button
-                className={side === 'back' ? 'is-active' : ''}
-                type="button"
-                onClick={() => setSide('back')}
-              >
-                {voucher.backLabel}
+              <button type="button" onClick={() => setSpinToken((value) => value + 1)}>
+                {voucher.spinLabel}
               </button>
               <button type="button" onClick={() => setBurstKey((value) => value + 1)}>
                 {voucher.replayLabel}
