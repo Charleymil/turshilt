@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { greetingConfig, type VoucherTierId } from '../config/greetingConfig'
-import type { GreetingPersonalization, VoucherSelection } from '../lib/personalization'
+import type { GreetingPersonalization } from '../lib/personalization'
 import { FestiveDivider } from './FestiveDivider'
 import { FireworksCanvas } from './FireworksCanvas'
 import { VoucherCard3D } from './VoucherCard3D'
@@ -8,30 +8,35 @@ import { VoucherClaimForm } from './VoucherClaimForm'
 
 interface GiftCertificateProps {
   personalization: GreetingPersonalization
-  selection: VoucherSelection
+  amount: VoucherTierId
   voucherCode: string
+  organizationName: string
 }
 
-export function GiftCertificate({ personalization, selection, voucherCode }: GiftCertificateProps) {
+export function GiftCertificate({
+  personalization,
+  amount,
+  voucherCode,
+  organizationName,
+}: GiftCertificateProps) {
   const { voucher, organization } = greetingConfig
-  const locked = selection.mode === 'locked'
-  const [previewTier, setPreviewTier] = useState<VoucherTierId>(voucher.defaultTier)
-  const tierId = locked ? selection.tierId : previewTier
   const [revealed, setRevealed] = useState(false)
   const [burstKey, setBurstKey] = useState(0)
   const [spinToken, setSpinToken] = useState(0)
 
   const tier = useMemo(
-    () => voucher.tiers.find((item) => item.id === tierId) ?? voucher.tiers[0],
-    [tierId, voucher.tiers],
+    () => voucher.tiers.find((item) => item.id === amount) ?? voucher.tiers[0],
+    [amount, voucher.tiers],
   )
 
-  if (selection.mode === 'hidden' || !tier) return null
+  if (!tier) return null
 
   const reveal = () => {
     setRevealed(true)
     setBurstKey((value) => value + 1)
   }
+
+  const recipient = organizationName || personalization.organizationName
 
   return (
     <section className="band voucher-section" id="voucher">
@@ -51,24 +56,9 @@ export function GiftCertificate({ personalization, selection, voucherCode }: Gif
           </button>
         ) : (
           <>
-            {locked ? null : (
-              <div className="voucher-switcher" role="tablist" aria-label={voucher.switcherLabel}>
-                {voucher.tiers.map((item) => (
-                  <button
-                    key={item.id}
-                    className={item.id === tier.id ? 'is-active' : ''}
-                    type="button"
-                    onClick={() => setPreviewTier(item.id)}
-                  >
-                    {item.amountLabel}
-                  </button>
-                ))}
-              </div>
-            )}
-
-            {personalization.organizationName ? (
+            {recipient ? (
               <p className="voucher-recipient">
-                {voucher.recipientLabel} {personalization.organizationName}
+                {voucher.recipientLabel} {recipient}
               </p>
             ) : null}
 
@@ -82,11 +72,7 @@ export function GiftCertificate({ personalization, selection, voucherCode }: Gif
               />
             </div>
 
-            <VoucherClaimForm
-              organizationName={personalization.organizationName}
-              amount={tier.id}
-              preassignedCode={voucherCode}
-            />
+            <VoucherClaimForm organizationName={recipient} voucherCode={voucherCode} />
 
             <p className="voucher-hint">{voucher.rotateHint}</p>
 

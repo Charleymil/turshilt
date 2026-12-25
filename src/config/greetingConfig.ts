@@ -163,8 +163,9 @@ export interface ShareConfig {
     exportLabel: string
     empty: string
     loadError: string
-    active: string
-    used: string
+      active: string
+      used: string
+      issued: string
     columns: {
       code: string
       organization: string
@@ -643,7 +644,7 @@ export const greetingConfig: GreetingConfig = {
     bulkLabel: 'Олон байгууллагын жагсаалт',
     bulkPlaceholder: 'Монгол Банк\nГоломт Банк\nЭрдэнэс Тавантолгой',
     bulkHint: 'Мөр бүрт нэг байгууллагын нэр бичнэ үү.',
-    generateLabel: 'Холбоос үүсгэх',
+    generateLabel: 'Эрхийн бичиг ба линк үүсгэх',
     copyLabel: 'Линк хуулах',
     copiedLabel: 'Хууллаа',
     copyAllLabel: 'Бүх холбоосыг хуулах',
@@ -669,6 +670,7 @@ export const greetingConfig: GreetingConfig = {
       loadError: 'Жагсаалтыг уншиж чадсангүй.',
       active: 'Идэвхтэй',
       used: 'Ашигласан',
+      issued: 'Олгосон',
       columns: {
         code: 'Код',
         organization: 'Байгууллага',

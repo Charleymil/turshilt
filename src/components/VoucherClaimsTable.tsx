@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { greetingConfig } from '../config/greetingConfig'
-import type { VoucherClaim } from '../lib/voucherClaim'
+import { STAFF_TOKEN_KEY, type VoucherClaim } from '../lib/voucherClaim'
 
-const TOKEN_KEY = 'isa-voucher-staff-token'
+const TOKEN_KEY = STAFF_TOKEN_KEY
 
 function formatWhen(value: string): string {
   const date = new Date(value)
@@ -105,8 +105,8 @@ export function VoucherClaimsTable() {
           claim.recipientName,
           claim.contact,
           claim.amountLabel,
-          formatWhen(claim.claimedAt),
-          claim.redeemed ? copy.used : copy.active,
+          claim.claimedAt ? formatWhen(claim.claimedAt) : '',
+          claim.status === 'issued' ? copy.issued : claim.redeemed ? copy.used : copy.active,
         ]
           .map(csvCell)
           .join(','),
@@ -193,16 +193,20 @@ export function VoucherClaimsTable() {
                       <td>{claim.recipientName}</td>
                       <td>{claim.contact}</td>
                       <td>{claim.amountLabel}</td>
-                      <td>{formatWhen(claim.claimedAt)}</td>
+                      <td>{claim.claimedAt ? formatWhen(claim.claimedAt) : '—'}</td>
                       <td>
-                        <button
-                          className={claim.redeemed ? 'is-used' : ''}
-                          type="button"
-                          disabled={pendingCode === claim.code}
-                          onClick={() => toggleRedeemed(claim)}
-                        >
-                          {claim.redeemed ? copy.used : copy.active}
-                        </button>
+                        {claim.status === 'issued' ? (
+                          copy.issued
+                        ) : (
+                          <button
+                            className={claim.redeemed ? 'is-used' : ''}
+                            type="button"
+                            disabled={pendingCode === claim.code}
+                            onClick={() => toggleRedeemed(claim)}
+                          >
+                            {claim.redeemed ? copy.used : copy.active}
+                          </button>
+                        )}
                       </td>
                     </tr>
                   ))}

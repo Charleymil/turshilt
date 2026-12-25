@@ -6,7 +6,7 @@ import {
   parseOrganizationList,
 } from '../lib/personalization'
 import type { VoucherTierId } from '../config/greetingConfig'
-import { createVoucherCode } from '../lib/voucherClaim'
+import { issueVoucher, STAFF_TOKEN_KEY } from '../lib/voucherClaim'
 import {
   buildGreetingEmailHtml,
   buildGreetingEmailPlain,
@@ -42,6 +42,9 @@ export function ShareLinkGenerator() {
   const [emailOrg, setEmailOrg] = useState('')
   const [generatedNote, setGeneratedNote] = useState('')
   const [generatedVoucher, setGeneratedVoucher] = useState<VoucherTierId | 'none'>('none')
+  const [staffToken, setStaffToken] = useState(() => sessionStorage.getItem(STAFF_TOKEN_KEY) ?? '')
+  const [issueError, setIssueError] = useState('')
+  const [issuing, setIssuing] = useState(false)
   const resultsRef = useRef<HTMLDivElement | null>(null)
 
   const origin = useMemo(() => window.location.origin, [])
@@ -64,31 +67,45 @@ export function ShareLinkGenerator() {
       })
     : ''
 
-  const generate = () => {
+  const generate = async () => {
     const names = [
       ...parseOrganizationList(singleName),
       ...parseOrganizationList(bulk),
     ]
     const unique = parseOrganizationList(names.join('\n'))
-    const next = unique.map((organizationName) => {
-      const code = voucher === 'none' ? '' : createVoucherCode()
-      return {
-        organizationName,
-        code,
-        path: buildGreetingPath(organizationName, note, voucher, code),
-        url: buildGreetingUrl(origin, organizationName, note, voucher, code),
-        publicUrl: buildGreetingUrl(share.publicOrigin, organizationName, note, voucher, code),
+    setIssueError('')
+    setIssuing(true)
+    try {
+      const next: GeneratedLink[] = []
+      for (const organizationName of unique) {
+        const issued =
+          voucher === 'none'
+            ? null
+            : await issueVoucher({ organization: organizationName, amount: voucher, staffToken })
+        const code = issued?.code ?? ''
+        next.push({
+          organizationName,
+          code,
+          path: buildGreetingPath(organizationName, note, '', code),
+          url: buildGreetingUrl(origin, organizationName, note, '', code),
+          publicUrl: buildGreetingUrl(share.publicOrigin, organizationName, note, '', code),
+        })
       }
-    })
-    setLinks(next)
-    setPreviewPath(next[0]?.path ?? '')
-    setEmailOrg(next[0]?.organizationName ?? '')
-    setGeneratedNote(note)
-    setGeneratedVoucher(voucher)
-    setCopiedKey('')
-    window.requestAnimationFrame(() => {
-      resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    })
+      if (staffToken) sessionStorage.setItem(STAFF_TOKEN_KEY, staffToken)
+      setLinks(next)
+      setPreviewPath(next[0]?.path ?? '')
+      setEmailOrg(next[0]?.organizationName ?? '')
+      setGeneratedNote(note)
+      setGeneratedVoucher(voucher)
+      setCopiedKey('')
+      window.requestAnimationFrame(() => {
+        resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      })
+    } catch (reason) {
+      setIssueError(reason instanceof Error ? reason.message : 'Эрхийн бичиг үүсгэж чадсангүй.')
+    } finally {
+      setIssuing(false)
+    }
   }
 
   const markCopied = (key: string) => {
@@ -118,7 +135,7 @@ export function ShareLinkGenerator() {
         className="share-form"
         onSubmit={(event) => {
           event.preventDefault()
-          generate()
+          void generate()
         }}
       >
         <label>
@@ -128,6 +145,16 @@ export function ShareLinkGenerator() {
             onChange={(event) => setSingleName(event.target.value)}
             placeholder={share.singlePlaceholder}
             autoComplete="organization"
+          />
+        </label>
+
+        <label>
+          {share.claims.tokenLabel}
+          <input
+            type="password"
+            value={staffToken}
+            onChange={(event) => setStaffToken(event.target.value)}
+            autoComplete="off"
           />
         </label>
 
@@ -167,9 +194,10 @@ export function ShareLinkGenerator() {
           <small>{share.bulkHint}</small>
         </label>
 
-        <button className="btn btn-primary" type="submit">
+        <button className="btn btn-primary" type="submit" disabled={issuing}>
           {share.generateLabel}
         </button>
+        {issueError ? <p className="voucher-claim-error">{issueError}</p> : null}
       </form>
 
       <div className="share-results" ref={resultsRef}>
