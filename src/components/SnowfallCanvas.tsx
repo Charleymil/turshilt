@@ -71,7 +71,7 @@ export function SnowfallCanvas() {
         const glow = flake.opacity * (0.65 + Math.sin(flake.twinkle) * 0.35)
         context.beginPath()
         if (flake.kind === 'star') {
-          context.fillStyle = `rgba(243, 229, 171, ${glow})`
+          context.fillStyle = `rgba(138, 225, 255, ${glow})`
           context.arc(flake.x, flake.y, flake.r * 0.7, 0, Math.PI * 2)
         } else {
           context.fillStyle = `rgba(232, 244, 255, ${glow})`

@@ -101,7 +101,7 @@ export function ShareLinkGenerator() {
           <small>{share.bulkHint}</small>
         </label>
 
-        <button className="btn btn-gold" type="submit">
+        <button className="btn btn-primary" type="submit">
           {share.generateLabel}
         </button>
       </form>
@@ -142,7 +142,7 @@ export function ShareLinkGenerator() {
                     >
                       {share.previewLabel}
                     </button>
-                    <a className="btn btn-gold" href={link.path} target="_blank" rel="noreferrer">
+                    <a className="btn btn-primary" href={link.path} target="_blank" rel="noreferrer">
                       {share.openLabel}
                     </a>
                   </div>

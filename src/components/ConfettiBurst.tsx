@@ -12,7 +12,7 @@ interface Particle {
   life: number
 }
 
-const COLORS = ['#D4AF37', '#F3E5AB', '#8AE1FF', '#FFFFFF', '#005D93']
+const COLORS = ['#8AE1FF', '#FFFFFF', '#D6EEFA', '#0077B2', '#005D93']
 
 export function ConfettiBurst({ burstKey }: { burstKey: number }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
@@ -44,7 +44,7 @@ export function ConfettiBurst({ burstKey }: { burstKey: number }) {
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed - 4,
         size: Math.random() * 6 + 3,
-        color: COLORS[Math.floor(Math.random() * COLORS.length)] ?? '#D4AF37',
+        color: COLORS[Math.floor(Math.random() * COLORS.length)] ?? '#8AE1FF',
         rotation: Math.random() * Math.PI,
         spin: Math.random() * 0.3 - 0.15,
         life: 1,

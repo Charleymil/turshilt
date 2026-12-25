@@ -202,7 +202,7 @@ export const greetingConfig: GreetingConfig = {
     title: 'ISA — 2027 оны шинэ жилийн мэндчилгээ',
     description:
       'ISA — Олон Улсын Стандартын Академиас хамтрагч байгууллага, түншүүддээ 2027 оны шинэ жилийн мэнд хүргэж байна. Дэлхийн стандартыг Монголд.',
-    themeColor: '#02182E',
+    themeColor: '#023667',
   },
 
   organization: {

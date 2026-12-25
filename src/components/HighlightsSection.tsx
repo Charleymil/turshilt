@@ -58,16 +58,18 @@ export function HighlightsSection() {
   const { highlights, highlightsSection } = greetingConfig
 
   return (
-    <section className="section" id="highlights">
-      <div className="section-heading">
-        <p className="section-kicker">{highlightsSection.kicker}</p>
-        <h2>{highlightsSection.title}</h2>
-        <p>{highlightsSection.intro}</p>
-      </div>
-      <div className="stat-grid">
-        {highlights.map((item) => (
-          <AnimatedStat item={item} key={item.id} />
-        ))}
+    <section className="band band-glacier" id="highlights">
+      <div className="section">
+        <div className="section-heading">
+          <p className="section-kicker">{highlightsSection.kicker}</p>
+          <h2>{highlightsSection.title}</h2>
+          <p>{highlightsSection.intro}</p>
+        </div>
+        <div className="stat-grid">
+          {highlights.map((item) => (
+            <AnimatedStat item={item} key={item.id} />
+          ))}
+        </div>
       </div>
     </section>
   )
