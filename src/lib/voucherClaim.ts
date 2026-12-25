@@ -22,7 +22,29 @@ export interface VoucherLookup {
 
 const STORAGE_KEY = 'isa-2027-voucher-claim'
 export const STAFF_TOKEN_KEY = 'isa-voucher-staff-token'
+export const STAFF_TOKEN_LATIN_HINT =
+  'Ажилтны түлхүүрт зөвхөн латин үсэг, тоо, тэмдэгт ашиглана уу.'
 const CODE_PATTERN = /^ISA-2027-[A-Z0-9]{6}$/
+
+export function normalizeStaffToken(value: string): string {
+  return value.trim()
+}
+
+export function staffTokenProblem(value: string): string | null {
+  const token = normalizeStaffToken(value)
+  if (!token) return null
+  for (const char of token) {
+    if (char.charCodeAt(0) > 127) return STAFF_TOKEN_LATIN_HINT
+  }
+  return null
+}
+
+export function staffAuthHeaders(staffToken: string): Record<string, string> {
+  const token = normalizeStaffToken(staffToken)
+  const problem = staffTokenProblem(token)
+  if (problem) throw new Error(problem)
+  return token ? { authorization: `Bearer ${token}` } : {}
+}
 
 export function readVoucherCode(search: string): string {
   const value = new URLSearchParams(search).get('code')?.trim().toUpperCase() ?? ''
@@ -62,7 +84,7 @@ export async function issueVoucher(input: {
     method: 'POST',
     headers: {
       'content-type': 'application/json',
-      ...(input.staffToken ? { authorization: `Bearer ${input.staffToken}` } : {}),
+      ...staffAuthHeaders(input.staffToken),
     },
     body: JSON.stringify({ organization: input.organization, amount: input.amount }),
   })

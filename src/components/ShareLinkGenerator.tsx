@@ -6,7 +6,7 @@ import {
   parseOrganizationList,
 } from '../lib/personalization'
 import type { VoucherTierId } from '../config/greetingConfig'
-import { issueVoucher, STAFF_TOKEN_KEY } from '../lib/voucherClaim'
+import { issueVoucher, normalizeStaffToken, staffTokenProblem, STAFF_TOKEN_KEY } from '../lib/voucherClaim'
 import {
   buildGreetingEmailHtml,
   buildGreetingEmailPlain,
@@ -73,7 +73,13 @@ export function ShareLinkGenerator() {
       ...parseOrganizationList(bulk),
     ]
     const unique = parseOrganizationList(names.join('\n'))
+    const token = normalizeStaffToken(staffToken)
+    const tokenProblem = staffTokenProblem(token)
     setIssueError('')
+    if (tokenProblem) {
+      setIssueError(tokenProblem)
+      return
+    }
     setIssuing(true)
     try {
       const next: GeneratedLink[] = []
@@ -81,7 +87,7 @@ export function ShareLinkGenerator() {
         const issued =
           voucher === 'none'
             ? null
-            : await issueVoucher({ organization: organizationName, amount: voucher, staffToken })
+            : await issueVoucher({ organization: organizationName, amount: voucher, staffToken: token })
         const code = issued?.code ?? ''
         next.push({
           organizationName,
@@ -91,7 +97,8 @@ export function ShareLinkGenerator() {
           publicUrl: buildGreetingUrl(share.publicOrigin, organizationName, note, '', code),
         })
       }
-      if (staffToken) sessionStorage.setItem(STAFF_TOKEN_KEY, staffToken)
+      if (token) sessionStorage.setItem(STAFF_TOKEN_KEY, token)
+      setStaffToken(token)
       setLinks(next)
       setPreviewPath(next[0]?.path ?? '')
       setEmailOrg(next[0]?.organizationName ?? '')
@@ -102,7 +109,12 @@ export function ShareLinkGenerator() {
         resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
       })
     } catch (reason) {
-      setIssueError(reason instanceof Error ? reason.message : 'Эрхийн бичиг үүсгэж чадсангүй.')
+      const message = reason instanceof Error ? reason.message : ''
+      setIssueError(
+        message.includes('ISO-8859-1')
+          ? share.claims.tokenLatinHint
+          : message || 'Эрхийн бичиг үүсгэж чадсангүй.',
+      )
     } finally {
       setIssuing(false)
     }

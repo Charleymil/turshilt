@@ -158,6 +158,7 @@ export interface ShareConfig {
     refreshLabel: string
     tokenLabel: string
     tokenNeeded: string
+    tokenLatinHint: string
     openLabel: string
     searchPlaceholder: string
     exportLabel: string
@@ -663,6 +664,7 @@ export const greetingConfig: GreetingConfig = {
       refreshLabel: 'Шинэчлэх',
       tokenLabel: 'Ажилтны түлхүүр',
       tokenNeeded: 'Жагсаалтыг нээхийн тулд ажилтны түлхүүрийг оруулна уу.',
+      tokenLatinHint: 'Ажилтны түлхүүрт зөвхөн латин үсэг, тоо, тэмдэгт ашиглана уу.',
       openLabel: 'Жагсаалт нээх',
       searchPlaceholder: 'Код эсвэл байгууллагаар хайх',
       exportLabel: 'Excel (CSV) татах',
