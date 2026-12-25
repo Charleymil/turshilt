@@ -28,7 +28,7 @@ export function GreetingLetter({ personalization }: GreetingLetterProps) {
             </span>
           </div>
 
-          <p className="letter-salutation">{personalization.salutation},</p>
+          <p className="letter-salutation">{personalization.salutation}</p>
 
           {letter.paragraphs.map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>
@@ -65,7 +65,6 @@ export function GreetingLetter({ personalization }: GreetingLetterProps) {
                 ) : null}
                 {signature.directorName ? <strong>{signature.directorName}</strong> : null}
                 <span>{signature.directorTitle}</span>
-                <strong>{signature.teamName}</strong>
                 <span>{signature.organizationName}</span>
               </div>
             </div>
