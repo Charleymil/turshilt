@@ -38,23 +38,32 @@ export function AmbientMusicPlayer() {
   }
 
   const ensureEngine = () => {
-    engineRef.current ??= createCelestaEngine()
+    if (!engineRef.current || !engineRef.current.isOpen()) {
+      engineRef.current = createCelestaEngine()
+    }
     return engineRef.current
   }
 
-  const start = async () => {
-    if (musicUrl) {
-      const audio = audioRef.current
-      if (!audio) return
-      audio.loop = true
-      audio.volume = 0
-      await audio.play()
-      fadeAudio(audio, 0.42)
-      await ensureEngine().resume()
-    } else {
-      await ensureEngine().start()
+  const start = async (): Promise<boolean> => {
+    try {
+      if (musicUrl) {
+        const audio = audioRef.current
+        if (!audio) return false
+        audio.loop = true
+        audio.volume = 0
+        await audio.play()
+        fadeAudio(audio, 0.42)
+        await ensureEngine().resume()
+      } else {
+        const engine = ensureEngine()
+        await engine.start()
+        if (!engine.isRunning()) return false
+      }
+      setPlayingState(true)
+      return true
+    } catch {
+      return false
     }
-    setPlayingState(true)
   }
 
   const stop = () => {
@@ -69,12 +78,21 @@ export function AmbientMusicPlayer() {
   }
 
   useEffect(() => {
-    const onIntent = (event: MouseEvent) => {
-      const target = event.target
-      if (!(target instanceof Element)) return
-      if (!target.closest('.hero-btn-primary, .voucher-reveal')) return
+    let waitingForGesture = false
+    const unlock = () => {
       if (mutedByUser.current || playingRef.current) return
+      waitingForGesture = false
+      window.removeEventListener('pointerdown', unlock)
+      window.removeEventListener('touchstart', unlock)
+      window.removeEventListener('keydown', unlock)
       void start()
+    }
+    const armUnlock = () => {
+      if (waitingForGesture || mutedByUser.current || playingRef.current) return
+      waitingForGesture = true
+      window.addEventListener('pointerdown', unlock)
+      window.addEventListener('touchstart', unlock)
+      window.addEventListener('keydown', unlock)
     }
     const onBreeze = (event: Event) => {
       if (!playingRef.current || mutedByUser.current) return
@@ -86,13 +104,21 @@ export function AmbientMusicPlayer() {
         else engine.setBreeze(speed)
       })
     }
-    document.addEventListener('click', onIntent)
+    if (!mutedByUser.current) {
+      void start().then((started) => {
+        if (!started) armUnlock()
+      })
+      armUnlock()
+    }
     window.addEventListener('isa-sun-breeze', onBreeze)
     return () => {
-      document.removeEventListener('click', onIntent)
+      window.removeEventListener('pointerdown', unlock)
+      window.removeEventListener('touchstart', unlock)
+      window.removeEventListener('keydown', unlock)
       window.removeEventListener('isa-sun-breeze', onBreeze)
       window.clearInterval(fadeRef.current)
       engineRef.current?.dispose()
+      engineRef.current = null
     }
   }, [musicUrl])
 

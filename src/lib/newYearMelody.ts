@@ -41,6 +41,8 @@ export interface AmbientEngine {
   start: () => Promise<void>
   stop: () => void
   resume: () => Promise<void>
+  isRunning: () => boolean
+  isOpen: () => boolean
   setBreeze: (speed: number) => void
   releaseBreeze: () => void
   dispose: () => void
@@ -183,6 +185,7 @@ export function createCelestaEngine(): AmbientEngine {
   return {
     async start() {
       if (context.state === 'suspended') await context.resume()
+      if (context.state !== 'running') return
       master.gain.cancelScheduledValues(context.currentTime)
       master.gain.setValueAtTime(Math.max(master.gain.value, 0.0001), context.currentTime)
       master.gain.linearRampToValueAtTime(0.9, context.currentTime + FADE_SECONDS)
@@ -204,6 +207,12 @@ export function createCelestaEngine(): AmbientEngine {
     },
     async resume() {
       if (context.state === 'suspended') await context.resume()
+    },
+    isRunning() {
+      return context.state === 'running'
+    },
+    isOpen() {
+      return context.state !== 'closed'
     },
     setBreeze(speed: number) {
       const now = context.currentTime

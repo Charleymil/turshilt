@@ -72,8 +72,6 @@ export function GiftCertificate({
               />
             </div>
 
-            <VoucherClaimForm organizationName={recipient} voucherCode={voucherCode} />
-
             <p className="voucher-hint">{voucher.rotateHint}</p>
 
             <div className="voucher-toolbar">
@@ -84,6 +82,8 @@ export function GiftCertificate({
                 {voucher.replayLabel}
               </button>
             </div>
+
+            <VoucherClaimForm organizationName={recipient} voucherCode={voucherCode} />
           </>
         )}
 

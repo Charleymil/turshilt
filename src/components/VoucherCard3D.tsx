@@ -220,8 +220,12 @@ export function VoucherCard3D({
       active: false,
       lastX: 0,
       lastY: 0,
+      lastTime: 0,
       yawVel: 0,
       pitchVel: 0,
+    }
+    const emitBreeze = (speed: number) => {
+      window.dispatchEvent(new CustomEvent('isa-sun-breeze', { detail: { speed } }))
     }
     const spin = {
       active: false,
@@ -240,12 +244,14 @@ export function VoucherCard3D({
       spin.to = poseRef.current.yaw + Math.PI
       spin.started = performance.now()
       drag.yawVel = 0
+      emitBreeze(980)
     }
 
     const onPointerDown = (event: PointerEvent) => {
       drag.active = true
       drag.lastX = event.clientX
       drag.lastY = event.clientY
+      drag.lastTime = performance.now()
       drag.yawVel = 0
       drag.pitchVel = 0
       spin.active = false
@@ -257,8 +263,12 @@ export function VoucherCard3D({
       if (!drag.active) return
       const dx = event.clientX - drag.lastX
       const dy = event.clientY - drag.lastY
+      const now = performance.now()
+      const elapsed = Math.max(16, now - drag.lastTime)
+      emitBreeze((Math.hypot(dx, dy) / elapsed) * 1000)
       drag.lastX = event.clientX
       drag.lastY = event.clientY
+      drag.lastTime = now
       poseRef.current.yaw += dx * 0.0065
       poseRef.current.pitch = THREE.MathUtils.clamp(
         poseRef.current.pitch + dy * 0.0045,
@@ -271,6 +281,7 @@ export function VoucherCard3D({
 
     const onPointerUp = (event: PointerEvent) => {
       drag.active = false
+      emitBreeze(0)
       mount.style.cursor = 'grab'
       if (mount.hasPointerCapture(event.pointerId)) mount.releasePointerCapture(event.pointerId)
     }
@@ -322,7 +333,12 @@ export function VoucherCard3D({
         const t = Math.min((now - spin.started) / 900, 1)
         const spinEase = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2
         poseRef.current.yaw = spin.from + (spin.to - spin.from) * spinEase
-        if (t >= 1) spin.active = false
+        if (t >= 1) {
+          spin.active = false
+          emitBreeze(0)
+        } else {
+          emitBreeze(720 + Math.sin(t * Math.PI) * 420)
+        }
       } else if (!drag.active) {
         poseRef.current.yaw += drag.yawVel
         poseRef.current.pitch = THREE.MathUtils.clamp(
@@ -351,6 +367,7 @@ export function VoucherCard3D({
 
     return () => {
       disposed = true
+      emitBreeze(0)
       window.cancelAnimationFrame(frame)
       observer.disconnect()
       mount.removeEventListener('pointerdown', onPointerDown)
