@@ -83,16 +83,6 @@ export function ShareLinkGenerator() {
         </label>
 
         <label>
-          {share.noteLabel}
-          <textarea
-            value={note}
-            onChange={(event) => setNote(event.target.value)}
-            placeholder={share.notePlaceholder}
-            rows={3}
-          />
-        </label>
-
-        <label>
           {share.voucherLabel}
           <select
             value={voucher}
@@ -105,6 +95,16 @@ export function ShareLinkGenerator() {
               </option>
             ))}
           </select>
+        </label>
+
+        <label>
+          {share.noteLabel}
+          <textarea
+            value={note}
+            onChange={(event) => setNote(event.target.value)}
+            placeholder={share.notePlaceholder}
+            rows={6}
+          />
         </label>
 
         <label>

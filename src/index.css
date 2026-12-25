@@ -460,6 +460,7 @@ main,
 .letter-note p {
   margin: 0;
   color: var(--white);
+  white-space: pre-wrap;
 }
 
 .letter-signature {
@@ -703,12 +704,50 @@ main,
   border: 0;
 }
 
+.fireworks-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 7;
+  pointer-events: none;
+}
+
+.voucher-reveal {
+  display: grid;
+  gap: 0.45rem;
+  width: min(520px, 100%);
+  margin: 0 auto;
+  padding: 2.1rem 1.4rem;
+  border: 1px solid rgba(138, 225, 255, 0.28);
+  border-radius: 28px;
+  background:
+    radial-gradient(80% 80% at 50% 0%, rgba(138, 225, 255, 0.16), transparent 60%),
+    linear-gradient(180deg, #023667, #001f9e);
+  color: #fff;
+  cursor: pointer;
+  box-shadow: 0 24px 60px rgba(0, 31, 158, 0.28);
+}
+
+.voucher-reveal-kicker {
+  color: #8ae1ff;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+}
+
+.voucher-reveal strong {
+  font-size: clamp(1.3rem, 3vw, 1.7rem);
+}
+
 .voucher-switcher,
 .voucher-toolbar {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 0.55rem;
+  margin: 1rem 0 0;
+}
+
+.voucher-switcher {
   margin: 0 0 1rem;
 }
 
@@ -732,27 +771,31 @@ main,
 
 .voucher-stage {
   position: relative;
-  width: min(980px, 100%);
+  width: min(1040px, 100%);
   margin: 0 auto;
-  min-height: 420px;
+}
+
+.voucher-stage.is-revealed {
+  animation: voucher-in 0.55s ease;
 }
 
 .voucher-card {
   display: grid;
-  grid-template-columns: 1fr 132px;
   overflow: hidden;
-  border-radius: 28px;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.96), #f4f9fd 70%, #e8f4fb);
-  color: #023667;
-  box-shadow:
-    0 24px 70px rgba(0, 0, 0, 0.35),
-    0 0 0 1px rgba(138, 225, 255, 0.18);
+  aspect-ratio: 2.26 / 1;
+  border-radius: 18px;
+  background: #ffffff;
+  color: #0057d9;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.28);
+}
+
+.voucher-front {
+  grid-template-columns: 1fr 15%;
 }
 
 .voucher-back {
   display: none;
-  grid-template-columns: 92px 1fr;
+  grid-template-columns: 15% 1fr;
 }
 
 .voucher-stage.is-flipped .voucher-front {
@@ -763,116 +806,176 @@ main,
   display: grid;
 }
 
-.voucher-body {
+.voucher-front-main,
+.voucher-back-main {
+  position: relative;
+  min-width: 0;
+  padding: 1.1rem 1.3rem 1rem;
+}
+
+.voucher-logo {
+  width: min(168px, 28vw);
+}
+
+.voucher-front-center {
   display: grid;
   justify-items: center;
   align-content: center;
-  gap: 0.45rem;
-  padding: 1.6rem 1.3rem 1.5rem;
+  min-height: calc(100% - 76px);
   text-align: center;
 }
 
-.voucher-body .brand-logo img,
+.voucher-card h3 {
+  margin: 0.15rem 0 0.35rem;
+  font-size: clamp(2.1rem, 5.4vw, 4.4rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: #0057d9;
+  line-height: 0.95;
+}
+
+.voucher-valid,
+.voucher-recipient,
+.voucher-course,
+.voucher-kind-short,
+.voucher-tagline,
+.voucher-copy {
+  margin: 0;
+  color: #0057d9;
+}
+
+.voucher-valid {
+  font-size: clamp(0.82rem, 1.6vw, 1.05rem);
+  font-weight: 700;
+}
+
+.voucher-recipient {
+  margin-top: 0.45rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.voucher-band {
+  display: grid;
+  place-items: center;
+  padding: 0.7rem 0.55rem;
+  background: #0057d9;
+}
+
+.voucher-pill {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 0.45rem;
+  width: 100%;
+  height: 100%;
+  padding: 0.7rem 0.45rem 0.8rem;
+  border-radius: 22px;
+  background: #001f9e;
+}
+
+.voucher-pill img {
+  width: min(78px, 100%);
+  height: auto;
+  background: #001f9e;
+}
+
+.voucher-address {
+  margin: 0.2rem 0 0;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  color: #fff;
+  font-size: 0.62rem;
+  line-height: 1.25;
+  letter-spacing: 0.03em;
+}
+
+.voucher-pill-barcode {
+  align-content: center;
+}
+
+.voucher-barcode {
+  width: 46px;
+  height: 78%;
+  background:
+    repeating-linear-gradient(
+      180deg,
+      #ffffff 0 2px,
+      transparent 2px 4px,
+      #ffffff 4px 5px,
+      transparent 5px 7px,
+      #d6e4ff 7px 10px,
+      transparent 10px 12px
+    );
+}
+
+.voucher-back-hero {
+  display: grid;
+  grid-template-columns: auto auto auto;
+  justify-content: center;
+  align-items: end;
+  gap: 0.35rem 0.7rem;
+  margin-top: 0.4rem;
+}
+
+.voucher-amount {
+  margin: 0;
+  font-size: clamp(2.6rem, 7vw, 5.4rem);
+  font-weight: 800;
+  letter-spacing: -0.06em;
+  line-height: 0.85;
+  color: #0057d9;
+}
+
+.voucher-course {
+  font-size: clamp(1rem, 2vw, 1.45rem);
+  font-weight: 800;
+}
+
+.voucher-kind-short {
+  align-self: start;
+  margin-top: 0.35rem;
+  font-size: clamp(0.95rem, 1.8vw, 1.35rem);
+  font-weight: 800;
+}
+
+.voucher-back-hero .globe-motif {
+  grid-column: 1 / -1;
+  justify-self: center;
+}
+
+.voucher-back-copy {
+  margin-top: 0.7rem;
+  max-width: 34rem;
+}
+
+.voucher-tagline {
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+
+.voucher-copy {
+  margin-top: 0.35rem;
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
 .letter-card .brand-logo img,
 .site-footer .brand-logo img,
 .share-header .brand-logo img {
   width: min(180px, 52vw);
 }
 
-.voucher-card h3 {
-  margin-top: 0.4rem;
-  font-size: clamp(2rem, 5vw, 3.4rem);
-  letter-spacing: -0.05em;
-  color: #005d93;
-}
-
-.voucher-amount {
-  margin: 0;
-  font-size: clamp(1.8rem, 4vw, 2.6rem);
-  font-weight: 800;
-  color: #023667;
-}
-
-.voucher-amount-back {
-  font-size: clamp(2.4rem, 6vw, 4rem);
-  color: #005d93;
-}
-
-.voucher-kind,
-.voucher-valid,
-.voucher-recipient,
-.voucher-copy,
-.voucher-tagline {
-  margin: 0;
-  color: #005d93;
-}
-
-.voucher-tagline {
-  max-width: 28rem;
-  font-size: 0.82rem;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-}
-
-.voucher-copy {
-  max-width: 34rem;
-  color: #3d5d78;
-  font-size: 0.92rem;
-}
-
-.voucher-stub-front {
-  display: grid;
-  align-content: center;
-  justify-items: center;
-  gap: 0.8rem;
-  padding: 1rem 0.7rem;
-  background: linear-gradient(180deg, #0077b2, #005d93);
-}
-
-.voucher-qr-pill {
-  display: grid;
-  gap: 0.55rem;
-  padding: 0.55rem;
-  border-radius: 22px;
-  background: #023667;
-}
-
-.voucher-qr {
-  width: 92px;
-  height: 92px;
-  border-radius: 10px;
-  background: #fff;
-}
-
-.voucher-address {
-  margin: 0;
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
-  color: #fff;
-  font-size: 0.68rem;
-  letter-spacing: 0.04em;
-}
-
-.voucher-stub-back {
-  display: grid;
-  place-items: center;
-  background: linear-gradient(180deg, #0077b2, #023667);
-}
-
-.voucher-barcode {
-  width: 42px;
-  height: 72%;
-  border-radius: 16px;
-  background:
-    repeating-linear-gradient(
-      180deg,
-      #d6eefa 0 2px,
-      transparent 2px 4px,
-      #ffffff 4px 5px,
-      transparent 5px 8px,
-      #8ae1ff 8px 11px,
-      transparent 11px 13px
-    );
+@keyframes voucher-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .closing-banner {
@@ -1096,20 +1199,28 @@ main,
   }
 
   .voucher-card,
+  .voucher-front,
   .voucher-back,
   .voucher-stage.is-flipped .voucher-back {
     grid-template-columns: 1fr;
+    aspect-ratio: auto;
   }
 
-  .voucher-stub-front,
-  .voucher-stub-back {
-    min-height: 120px;
+  .voucher-band {
+    min-height: 148px;
+  }
+
+  .voucher-pill {
+    grid-auto-flow: column;
+    align-content: center;
+    justify-content: center;
   }
 
   .voucher-address {
     writing-mode: horizontal-tb;
     transform: none;
     text-align: center;
+    max-width: 16rem;
   }
 
   .voucher-barcode {
@@ -1118,13 +1229,18 @@ main,
     background:
       repeating-linear-gradient(
         90deg,
-        #d6eefa 0 2px,
+        #ffffff 0 2px,
         transparent 2px 4px,
         #ffffff 4px 5px,
-        transparent 5px 8px,
-        #8ae1ff 8px 11px,
-        transparent 11px 13px
+        transparent 5px 7px,
+        #d6e4ff 7px 10px,
+        transparent 10px 12px
       );
+  }
+
+  .voucher-back-hero {
+    grid-template-columns: 1fr;
+    justify-items: center;
   }
 }
 

@@ -172,12 +172,17 @@ export interface VoucherConfig {
   backLabel: string
   frontTitle: string
   kindLabel: string
-  discountWord: string
+  courseLabel: string
+  kindShort: string
   validity: string
   recipientLabel: string
   stubAddress: string
   qrUrl: string
   qrAlt: string
+  qrSocialUrl: string
+  qrSocialAlt: string
+  revealLabel: string
+  replayLabel: string
   backTagline: string
   backDescription: string
   defaultTier: VoucherTierId
@@ -493,12 +498,17 @@ export const greetingConfig: GreetingConfig = {
     backLabel: 'Ар тал',
     frontTitle: 'ЭРХИЙН БИЧИГ',
     kindLabel: 'Сургалтын эрхийн бичиг',
-    discountWord: 'Хөнгөлөлт',
+    courseLabel: 'Сургалтын',
+    kindShort: 'Эрхийн бичиг',
     validity: '2027 оны 12-р сарын 25-ныг хүртэл хүчинтэй',
-    recipientLabel: 'Хүлээн авагч',
+    recipientLabel: 'Хэнд:',
     stubAddress: 'Чингэлтэй дүүрэг, 6-р хороо, 14-р байр, 8 давхар, 802 тоот',
     qrUrl: 'https://www.isa.edu.mn/',
     qrAlt: 'ISA вебсайт руу орох QR код',
+    qrSocialUrl: 'https://www.facebook.com/ISAMongolia/',
+    qrSocialAlt: 'ISA Facebook хуудас руу орох QR код',
+    revealLabel: 'Бэлгийн эрхийн бичиг нээх',
+    replayLabel: 'Салют дахин асаах',
     backTagline: 'МЭДЛЭГ БОЛ ӨӨРТӨӨ ӨГӨХ ХАМГИЙН ҮНЭ ЦЭНЭТЭЙ БЭЛЭГ',
     backDescription:
       'Олон улсын стандартын академитай хамтран мэдлэг, менежментийн ур чадвараа хөгжүүлж, ирээдүйн амжилтад хүрэх алхмаа өнөөдрөөс эхлүүлээрэй.',
@@ -516,12 +526,12 @@ export const greetingConfig: GreetingConfig = {
     kicker: 'ISA багт зориулав',
     title: 'Хувийн мэндчилгээний холбоос',
     intro:
-      'Нэг байгууллагын нэр, эсвэл мөр бүрт нэг байгууллага бүхий жагсаалт оруулаад хувийн мэндчилгээний холбоосыг шууд үүсгэж, хуулж авна уу.',
+      'Байгууллагын нэр, эрхийн бичгийн дүн, өөрийн мэндчилгээний текстээ оруулаад хувийн холбоосыг үүсгэж, хуулж эсвэл шинэ цонхонд нээнэ үү.',
     singleLabel: 'Байгууллагын нэр',
     singlePlaceholder: 'Жишээ: Монгол Банк',
-    noteLabel: 'Нэмэлт мэндчилгээ (заавал биш)',
-    notePlaceholder: 'Тухайн байгууллагад зориулсан богино үг',
-    voucherLabel: 'Эрхийн бичиг',
+    noteLabel: 'Мэндчилгээний өөрийн текст',
+    notePlaceholder: 'Тухайн байгууллагад зориулсан мэндчилгээгээ энд бичнэ үү.',
+    voucherLabel: 'Эрхийн бичгийн дүн',
     voucherNone: 'Байхгүй',
     bulkLabel: 'Олон байгууллагын жагсаалт',
     bulkPlaceholder: 'Монгол Банк\nГоломт Банк\nЭрдэнэс Тавантолгой',

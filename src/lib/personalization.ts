@@ -5,7 +5,7 @@ import {
 } from '../config/greetingConfig'
 
 const ORG_MAX = 120
-const NOTE_MAX = 400
+const NOTE_MAX = 800
 
 export interface GreetingPersonalization {
   organizationName: string
@@ -33,10 +33,24 @@ function sanitizeQueryValue(value: string | null, maxLength: number): string {
   return stripControlChars(value).replace(/\s+/g, ' ').trim().slice(0, maxLength)
 }
 
+function sanitizeNote(value: string | null, maxLength: number): string {
+  if (!value) return ''
+  return Array.from(value)
+    .filter((char) => {
+      const code = char.charCodeAt(0)
+      return char === '\n' || char === '\r' || (code >= 32 && code !== 127)
+    })
+    .join('')
+    .replace(/\r\n/g, '\n')
+    .replace(/[^\S\n]+/g, ' ')
+    .trim()
+    .slice(0, maxLength)
+}
+
 export function readPersonalization(search: string): GreetingPersonalization {
   const params = new URLSearchParams(search)
   const organizationName = sanitizeQueryValue(params.get('to'), ORG_MAX)
-  const note = sanitizeQueryValue(params.get('note'), NOTE_MAX)
+  const note = sanitizeNote(params.get('note'), NOTE_MAX)
   const isPersonalized = organizationName.length > 0
 
   return {
@@ -66,7 +80,7 @@ export function buildGreetingPath(
 ): string {
   const params = new URLSearchParams()
   const org = sanitizeQueryValue(organizationName, ORG_MAX)
-  const customNote = sanitizeQueryValue(note, NOTE_MAX)
+  const customNote = sanitizeNote(note, NOTE_MAX)
   if (org) params.set('to', org)
   if (customNote) params.set('note', customNote)
   if (voucher) params.set('voucher', voucher)
