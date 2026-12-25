@@ -233,16 +233,41 @@ main,
   width: min(640px, 100%);
 }
 
+.hero-tree-wrap {
+  display: grid;
+  gap: 0.55rem;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.hero-tree-wrap.is-ready {
+  opacity: 1;
+}
+
 .hero-tree {
   width: 100%;
   height: min(62vh, 560px);
   pointer-events: auto;
+  touch-action: none;
 }
 
 .hero-tree canvas {
   display: block;
   width: 100%;
   height: 100%;
+}
+
+.hero-tree-hint {
+  margin: 0;
+  justify-self: center;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid rgba(138, 225, 255, 0.22);
+  background: rgba(3, 11, 22, 0.42);
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  text-align: center;
 }
 
 .festive-divider {
@@ -1363,6 +1388,10 @@ main,
 
   .hero-tree {
     height: 280px;
+  }
+
+  .hero-tree-hint {
+    font-size: 0.66rem;
   }
 
   .site-nav {

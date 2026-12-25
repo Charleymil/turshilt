@@ -47,6 +47,7 @@ export interface HeroConfig {
   countdownLabel: string
   welcomeBanner: string
   welcomeLead: string
+  treeHint: string
 }
 
 export interface CountdownConfig {
@@ -325,6 +326,7 @@ export const greetingConfig: GreetingConfig = {
     countdownLabel: 'Шинэ он гарахад',
     welcomeBanner: '2027 оны мэнд хүргэе',
     welcomeLead: 'Шинэ оныг хамтдаа угтаж, олон улсын стандартын амжилтаа үргэлжлүүлье.',
+    treeHint: 'Нарыг чирж гэрлээ тохируулна уу · Модыг эргүүлж харна уу',
   },
 
   countdown: {
