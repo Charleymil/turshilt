@@ -310,7 +310,7 @@ export const greetingConfig: GreetingConfig = {
   meta: {
     title: 'ISA — 2027 оны шинэ жилийн мэндчилгээ',
     description:
-      'ISA — Олон Улсын Стандартын Академиас хамтрагч байгууллага, түншүүддээ 2027 оны шинэ жилийн мэнд хүргэж байна. Дэлхийн стандартыг Монголд.',
+      'ISA — Олон Улсын Стандартын Академиас хамтрагч байгууллага, түншүүддээ 2027 оны шинэ жилийн мэнд хүргэж байна.',
     themeColor: '#030B16',
   },
 
@@ -319,7 +319,7 @@ export const greetingConfig: GreetingConfig = {
     legalName: 'Олон Улсын Стандартын Академи',
     abbreviation: 'ОУСА',
     englishName: 'International Standards Academy',
-    tagline: 'Дэлхийн стандартыг Монголд',
+    tagline: '',
     website: 'https://www.isa.edu.mn/',
     trainingsUrl: 'https://www.isa.edu.mn/#trainings',
     email: 'info@isa.edu.mn',
@@ -357,9 +357,9 @@ export const greetingConfig: GreetingConfig = {
 
   hero: {
     kicker: 'HAPPY NEW YEAR · 2027',
-    title: 'Шинэ оны мэнд хүргэе',
+    title: 'Шинэ оны мэнд хүргэе!',
     year: '2027',
-    subtitle: 'Дэлхийн стандартыг Монголд',
+    subtitle: '',
     defaultSalutation: 'Эрхэм хүндэт хамтрагч байгууллага, түншүүд ээ,',
     personalizedSalutation: 'Эрхэм хүндэт {org} хамт олондоо,',
     scrollCta: 'Мэндчилгээ нээх',
@@ -474,7 +474,7 @@ export const greetingConfig: GreetingConfig = {
         '2027 онд ISA нь хамтрагч байгууллагуудтайгаа хамт дараах зорилтыг эрхэмлэнэ.',
         'Нэгдүгээрт, ISO 9001, ISO 14001, ISO 45001, ISO/IEC 27001, ISO 21001 зэрэг менежментийн тогтолцооны сургалтыг илүү хүртээмжтэй, практикт ойр хэлбэрээр хүргэнэ.',
         'Хоёрдугаарт, байгууллагын өсөлтийн хөтөлбөрөөр стандарт нэвтрүүлэлт, захиалгат сургалт, дотоод аудит, аудитор бэлтгэлийг нэг мөр уялдуулна.',
-        'Гуравдугаарт, ISO 9001 AFNOR APAC гэрчилгээ, Exemplar Global итгэмжлэл, ISO Club-ийн хамтын ажиллагаанд тулгуурлан “Дэлхийн стандартыг Монголд” уриагаа шинэ түвшинд хүргэнэ.',
+        'Гуравдугаарт, ISO 9001 AFNOR APAC гэрчилгээ, Exemplar Global итгэмжлэл, ISO Club-ийн хамтын ажиллагаанд тулгуурлан хамтын ажиллагаагаа шинэ түвшинд хүргэнэ.',
       ],
       videoUrl: '',
       posterUrl: '',
@@ -510,7 +510,7 @@ export const greetingConfig: GreetingConfig = {
       value: 10,
       suffix: '',
       label: 'Жил',
-      detail: 'Дэлхийн стандартыг Монголд',
+      detail: '2017 оноос ОУСА нэрээр',
     },
     {
       id: 'accreditation',

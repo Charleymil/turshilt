@@ -9,7 +9,6 @@ export function Footer() {
       <span id="contact" />
       <BrandLogo width={168} height={71} />
       <p className="footer-blessing">{footer.blessing}</p>
-      <p className="footer-tagline">{organization.tagline}</p>
       <address>
         {organization.address}
         <br />

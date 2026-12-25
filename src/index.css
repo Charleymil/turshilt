@@ -196,7 +196,7 @@ main,
   align-items: center;
   justify-items: start;
   padding: 7.2rem 6vw 4.5rem;
-  overflow: hidden;
+  overflow: visible;
   text-align: left;
   background:
     radial-gradient(68% 58% at 74% 36%, #061a35 0%, #041226 46%, #030d1c 100%);
@@ -210,12 +210,6 @@ main,
   height: 100%;
   object-fit: cover;
   object-position: center;
-}
-
-.hero-fade {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to bottom, transparent calc(100% - 260px), #030d1c 100%);
 }
 
 .invite-fade {
@@ -345,6 +339,8 @@ main,
   width: 100%;
   height: min(68vh, 620px);
   touch-action: none;
+  -webkit-mask-image: linear-gradient(to bottom, black 0%, black 68%, transparent 100%);
+  mask-image: linear-gradient(to bottom, black 0%, black 68%, transparent 100%);
 }
 
 .hero-tree canvas {
@@ -1389,7 +1385,6 @@ main,
   letter-spacing: -0.03em;
 }
 
-.footer-tagline,
 .site-footer address,
 .footer-copy {
   color: var(--muted);
@@ -1652,10 +1647,6 @@ main,
 
   .hero-tree {
     height: min(52vh, 380px);
-  }
-
-  .hero-fade {
-    background: linear-gradient(to bottom, transparent calc(100% - 260px), #030d1c 100%);
   }
 
   .hero-sub {

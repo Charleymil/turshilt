@@ -227,11 +227,11 @@ function makeSnowGroundTexture(): THREE.CanvasTexture {
   canvas.height = 512
   const context = canvas.getContext('2d')
   if (context) {
-    const snow = context.createRadialGradient(256, 256, 18, 256, 256, 248)
+    const snow = context.createRadialGradient(256, 256, 12, 256, 256, 168)
     snow.addColorStop(0, 'rgba(232, 239, 246, 0.94)')
-    snow.addColorStop(0.28, 'rgba(214, 226, 236, 0.72)')
-    snow.addColorStop(0.52, 'rgba(176, 196, 214, 0.22)')
-    snow.addColorStop(0.74, 'rgba(120, 146, 170, 0.04)')
+    snow.addColorStop(0.34, 'rgba(214, 226, 236, 0.62)')
+    snow.addColorStop(0.62, 'rgba(176, 196, 214, 0.16)')
+    snow.addColorStop(0.84, 'rgba(120, 146, 170, 0.03)')
     snow.addColorStop(1, 'rgba(8, 18, 34, 0)')
     context.fillStyle = snow
     context.fillRect(0, 0, 512, 512)
@@ -239,7 +239,7 @@ function makeSnowGroundTexture(): THREE.CanvasTexture {
       const x = Math.random() * 512
       const y = Math.random() * 512
       const dist = Math.hypot(x - 256, y - 256) / 256
-      if (dist > 0.92) continue
+      if (dist > 0.58) continue
       context.fillStyle = `rgba(255,255,255,${0.04 + Math.random() * 0.08})`
       context.fillRect(x, y, 1.4, 1.4)
     }
@@ -331,7 +331,7 @@ export function ChristmasTree3D() {
     const groundTexture = makeSnowGroundTexture()
     groundTexture.anisotropy = anisotropy
     const ground = new THREE.Mesh(
-      new THREE.CircleGeometry(3.15, 72),
+      new THREE.CircleGeometry(2.35, 72),
       new THREE.MeshStandardMaterial({
         map: groundTexture,
         transparent: true,

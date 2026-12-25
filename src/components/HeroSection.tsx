@@ -23,12 +23,11 @@ export function HeroSection({ personalization, hasVoucher, onCelebrate }: HeroSe
 
   return (
     <section className="hero" id="top">
-      <div className="hero-fade" aria-hidden="true" />
       <div className="hero-layout">
         <div className="hero-inner">
           <h1 className="hero-title">
             <span>Шинэ оны</span>
-            <span>мэнд хүргэе</span>
+            <span>мэнд хүргэе!</span>
           </h1>
           <p className="hero-year">{hero.year}</p>
           <p className="hero-sub">{personalization.salutation}</p>
