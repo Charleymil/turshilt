@@ -179,7 +179,7 @@ export interface FooterConfig {
   emailLabel: string
 }
 
-export type VoucherTierId = '100' | '300' | '400'
+export type VoucherTierId = '15' | '100' | '300' | '400'
 
 export interface VoucherTierConfig {
   id: VoucherTierId
@@ -322,8 +322,8 @@ export const greetingConfig: GreetingConfig = {
     title: 'ШИНЭ ОНЫ МЭНД ХҮРГЭЕ',
     year: '2027',
     subtitle: 'Дэлхийн стандартыг Монголд',
-    defaultSalutation: 'Эрхэм хүндэт Хамтрагч байгууллага, Түншүүд ээ',
-    personalizedSalutation: 'Эрхэм хүндэт {org}-ийн хамт олондоо',
+    defaultSalutation: 'Эрхэм хүндэт Танд,',
+    personalizedSalutation: 'Эрхэм хүндэт {org}-д,',
     scrollCta: 'Мэндчилгээ нээх',
     celebrateCta: 'Баярын мэндчилгээ',
     countdownLabel: 'Шинэ он гарахад',
@@ -550,6 +550,13 @@ export const greetingConfig: GreetingConfig = {
       'Олон улсын стандартын академитай хамтран мэдлэг, менежментийн ур чадвараа хөгжүүлж, ирээдүйн амжилтад хүрэх алхмаа өнөөдрөөс эхлүүлээрэй.',
     defaultTier: '100',
     tiers: [
+      {
+        id: '15',
+        amountLabel: '15%',
+        amountShort: '15%',
+        backImage: '/vouchers/voucher-back-15.png',
+        backAlt: 'ISA 15% сургалтын эрхийн бичиг, ар тал',
+      },
       {
         id: '100',
         amountLabel: '100,000₮',
