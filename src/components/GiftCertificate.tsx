@@ -30,8 +30,6 @@ export function GiftCertificate({ personalization, selection }: GiftCertificateP
     setBurstKey((value) => value + 1)
   }
 
-  const imageSrc = side === 'front' ? voucher.frontImage : tier.backImage
-  const imageAlt = side === 'front' ? voucher.frontAlt : tier.backAlt
 
   return (
     <section className="band voucher-section" id="voucher">
@@ -72,14 +70,15 @@ export function GiftCertificate({ personalization, selection }: GiftCertificateP
               </p>
             ) : null}
 
-            <div className="voucher-stage is-revealed">
-              <img
-                className="voucher-art"
-                src={imageSrc}
-                alt={imageAlt}
-                width={1600}
-                height={707}
-              />
+            <div className={`voucher-stage is-revealed ${side === 'back' ? 'is-flipped' : ''}`}>
+              <div className="voucher-flip-inner">
+                <div className="voucher-face voucher-face-front">
+                  <img className="voucher-art" src={voucher.frontImage} alt={voucher.frontAlt} width={1600} height={707} />
+                </div>
+                <div className="voucher-face voucher-face-back">
+                  <img className="voucher-art" src={tier.backImage} alt={tier.backAlt} width={1600} height={707} />
+                </div>
+              </div>
             </div>
 
             <div className="voucher-toolbar">
