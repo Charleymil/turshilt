@@ -5,19 +5,75 @@ import { greetingConfig } from '../config/greetingConfig'
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion'
 
 function makeSunTexture(): THREE.CanvasTexture {
+  const size = 512
   const canvas = document.createElement('canvas')
-  canvas.width = 256
-  canvas.height = 256
+  canvas.width = size
+  canvas.height = size
   const context = canvas.getContext('2d')
   if (context) {
-    const glow = context.createRadialGradient(128, 128, 6, 128, 128, 124)
-    glow.addColorStop(0, 'rgba(255, 243, 196, 1)')
-    glow.addColorStop(0.18, 'rgba(255, 210, 125, 0.85)')
-    glow.addColorStop(0.42, 'rgba(245, 158, 11, 0.38)')
-    glow.addColorStop(1, 'rgba(245, 158, 11, 0)')
-    context.fillStyle = glow
-    context.fillRect(0, 0, 256, 256)
+    const cx = size / 2
+    const cy = size / 2
+
+    // Soft outer corona.
+    const corona = context.createRadialGradient(cx, cy, 112, cx, cy, 252)
+    corona.addColorStop(0, 'rgba(255, 238, 190, 0.9)')
+    corona.addColorStop(0.22, 'rgba(255, 190, 92, 0.48)')
+    corona.addColorStop(0.58, 'rgba(255, 132, 48, 0.13)')
+    corona.addColorStop(1, 'rgba(255, 132, 48, 0)')
+    context.fillStyle = corona
+    context.fillRect(0, 0, size, size)
+
+    // Fine radial rays around the solar disc.
+    context.save()
+    context.translate(cx, cy)
+    for (let i = 0; i < 72; i += 1) {
+      const angle = (i / 72) * Math.PI * 2
+      const inner = 112 + (i % 4) * 3
+      const outer = 145 + (i % 5) * 13
+      context.beginPath()
+      context.moveTo(Math.cos(angle) * inner, Math.sin(angle) * inner)
+      context.lineTo(Math.cos(angle) * outer, Math.sin(angle) * outer)
+      context.strokeStyle = i % 3 === 0
+        ? 'rgba(255, 218, 145, 0.2)'
+        : 'rgba(255, 177, 91, 0.1)'
+      context.lineWidth = i % 4 === 0 ? 2 : 1
+      context.stroke()
+    }
+    context.restore()
+
+    // Bright, warm solar disc with a restrained surface texture.
+    const disc = context.createRadialGradient(cx - 34, cy - 38, 8, cx, cy, 116)
+    disc.addColorStop(0, '#fffdf0')
+    disc.addColorStop(0.28, '#fff0bd')
+    disc.addColorStop(0.68, '#ffc66e')
+    disc.addColorStop(0.9, '#f59b42')
+    disc.addColorStop(1, 'rgba(235, 116, 38, 0.92)')
+    context.beginPath()
+    context.arc(cx, cy, 116, 0, Math.PI * 2)
+    context.fillStyle = disc
+    context.fill()
+
+    context.save()
+    context.beginPath()
+    context.arc(cx, cy, 110, 0, Math.PI * 2)
+    context.clip()
+    for (let i = 0; i < 18; i += 1) {
+      const y = 40 + i * 25
+      context.beginPath()
+      context.ellipse(cx + Math.sin(i * 1.7) * 24, y, 62 + (i % 4) * 10, 3 + (i % 3), -0.16, 0, Math.PI * 2)
+      context.fillStyle = i % 2 === 0 ? 'rgba(255, 255, 255, 0.07)' : 'rgba(198, 91, 35, 0.055)'
+      context.fill()
+    }
+    context.restore()
+
+    // Subtle luminous rim.
+    context.beginPath()
+    context.arc(cx, cy, 117, 0, Math.PI * 2)
+    context.strokeStyle = 'rgba(255, 248, 218, 0.78)'
+    context.lineWidth = 3
+    context.stroke()
   }
+
   const texture = new THREE.CanvasTexture(canvas)
   texture.colorSpace = THREE.SRGBColorSpace
   return texture
