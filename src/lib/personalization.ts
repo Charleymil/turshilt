@@ -67,7 +67,7 @@ export function readVoucherSelection(search: string): VoucherSelection {
   const value = new URLSearchParams(search).get('voucher')
   if (!value) return { mode: 'preview' }
   if (value === 'none') return { mode: 'hidden' }
-  if (value === '100' || value === '300' || value === '400') {
+  if (value === '15' || value === '100' || value === '300' || value === '400') {
     return { mode: 'locked', tierId: value }
   }
   return { mode: 'preview' }
